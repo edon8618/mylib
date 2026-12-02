@@ -1,41 +1,98 @@
-RollingHash: 文字列の区間ハッシュ
-対象: RollingHash.hpp / C++20
+RollingHash: 文字列・任意型の列の区間ハッシュ
+対象: RollingHash.hpp / C++20（C++17 以降で使用可能）
 
 【概要】
-法 2^61-1 の多項式ハッシュ。実行ごとに共通の基数を乱数初期化する。
+法 2^61-1 の多項式ハッシュ。string および vector<T> に対応する。
+基数と要素変換用 seed は実行ごとに乱択し、全インスタンスで共有する。
+各要素を uint64_t に整数化し、seed 付き splitmix64 を適用してから法を取る。
 
 【テンプレート引数】
-なし。対象は string、ハッシュ型は uint64_t。
+クラス自体にはなし。vector<T> を受け取るコンストラクタのみテンプレート。
+T: 要素型。64bit 以下の整数型は変換関数を省略できる。
+F: 各要素を受け取り uint64_t に変換可能な整数を返す関数。
 
 【公開API】
-RollingHash(const string& s): ハッシュを構築。
-get(int l,int r)->uint64_t: [l,r) のハッシュ。
-static concat(h1,h2,int len2): 後ろの文字列長 len2 を使って連結。
-static init_base(): 初回構築時に自動呼び出し。base/power は全インスタンス共通。
+RollingHash(const string& s): 文字列から構築。
+RollingHash(const vector<T>& a): 64bit 以下の整数型の列から構築。
+RollingHash(const vector<T>& a, F&& encode): 任意型の列から構築。
+get(int l,int r)->uint64_t: 半開区間 [l,r) のハッシュ。
+static concat(uint64_t h1,uint64_t h2,int len2)->uint64_t:
+    前半 h1 と後半 h2 を結合する。len2 は後半の長さ。
+static init_base(): base と seed を初期化。初回構築時に自動呼び出し。
+MOD/base/power/hash は従来どおり参照可能。直接書き換えないこと。
+
+【要素の変換】
+整数型: uint64_t へ変換する。負数もそのまま渡せる。
+char と string の各文字は unsigned char として扱う。vector<bool> も対応。
+pair、tuple、自作構造体等: encode を明示的に指定する。
+encode の返り値は uint64_t 全域でよい。2^61-1 未満に制限する必要はない。
+同じ要素には同じ値を返し、異なる要素はできる限り異なる整数に変換する。
+内部では g(x) = splitmix64(uint64_t(encode(x)) + seed) mod MOD とする。
+加算は uint64_t 上（mod 2^64）。剰余を取る前に splitmix64 を適用する。
 
 【計算量】
-構築 O(N) と必要な power の延長分。get/concat O(1)。
-インスタンス O(N)、共通 power は最大文字列長 O(Nmax)。
+構築: 償却 O(N + sum C_i)。C_i は要素 i の整数化にかかる時間。
+変換関数が O(1) なら償却 O(N)。共有 power の拡張分を含む。
+get/concat: O(1)。
+空間: インスタンス O(N)、共有 power は構築済み最大長 Nmax に対し O(Nmax)。
 
 【注意点】
-衝突の可能性がある。等しい長さも確認する。0<=l<=r<=N。
-concat 前に power[len2] が構築済みであること。base/power を途中で変更しない。
-文字は char の値を直接足すため、通常のASCII文字列を使用する。
-static変数の実体定義があるので複数翻訳単位のリンクはODR違反になり得る。
+ハッシュ衝突の可能性がある。等しい長さも確認する。0<=l<=r<=N<=INT_MAX。
+空区間のハッシュは 0。concat の各ハッシュは [0,MOD) にあること。
+concat 前に power[len2] が構築済みであること（0<=len2<=Nmax）。
+同じ実行中なら異なるインスタンス間でも比較可能。ただし同じ整数表現を使うこと。
+encode 自体が衝突した場合、内部乱択では解消できない。
+例えば 0 と MOD を先に剰余化しないので、従来の決定的衝突を避けられるが、
+splitmix64 は暗号学的ハッシュではなく、敵対入力への厳密な衝突確率は保証しない。
+ハッシュ値は実行ごとに異なり得る。旧版との数値互換性や実行間の比較はない。
+base/power/hash を変更しない。共有状態があるので並行構築には非対応。
 
 【内部実装用】
-private Mul。hash/power/base は計算済み状態。
+private Mul: __uint128_t を利用した mod 2^61-1 の乗算。
+private splitmix64/reduce/seed/build: 要素変換と累積ハッシュの構築。
+hash[i+1] = (hash[i] * base + g(a[i])) mod MOD。
+get(l,r) = (hash[r] - hash[l] * base^(r-l)) mod MOD。
+concat(h1,h2,len2) = (h1 * base^len2 + h2) mod MOD。
+共有変数は inline static により複数翻訳単位での多重定義を回避する。
 
 【依存関係】
-tmp.cpp の標準ヘッダー・using・型／マクロ。追加の外部ライブラリなし。
+C++17 以降、GCC/Clang の __uint128_t 拡張。
+必要な標準ヘッダーは内部で include する。他の自作ライブラリ・ACLへの依存なし。
 
 【使用例（C++20）】
 --- C++20 ここから ---
+#include <bits/stdc++.h>
 #include "mylib/RollingHash.hpp"
+using namespace std;
 void solve(){
+    // 文字列（従来のAPI）
     RollingHash h("abcabc");
     assert(h.get(0,3) == h.get(3,6));
     assert(RollingHash::concat(h.get(0,3),h.get(3,6),3) == h.get(0,6));
-    cout << (h.get(0,3) == h.get(3,6)) << '\n'; // 1
+
+    // 整数列（負数・64bit 整数にも対応）
+    vector<long long> a = {-5, 1LL<<61, 0, -5, 1LL<<61, 0};
+    RollingHash ra(a);
+    assert(ra.get(0,3) == ra.get(3,6));
+
+    // 異なるインスタンス間での比較
+    vector<int> b = {2,3,4}, c = {1,2,3,4};
+    RollingHash rb(b), rc(c);
+    assert(rb.get(0,3) == rc.get(1,4));
+
+    // pair<int,int> を uint64_t に一意に変換（各 int が32bitの場合）
+    vector<pair<int,int>> p = {{1,-2},{3,4},{1,-2}};
+    RollingHash rp(p, [](const auto& x) -> uint64_t {
+        return (uint64_t(uint32_t(x.first)) << 32) | uint32_t(x.second);
+    });
+    assert(rp.get(0,1) == rp.get(2,3));
+
+    // 自作構造体も変換関数を指定すれば使用可能
+    struct Point { int32_t x,y; };
+    vector<Point> q = {{1,2},{-3,4},{1,2}};
+    RollingHash rq(q, [](const Point& p) -> uint64_t {
+        return (uint64_t(uint32_t(p.x)) << 32) | uint32_t(p.y);
+    });
+    assert(rq.get(0,1) == rq.get(2,3));
 }
 --- C++20 ここまで ---
