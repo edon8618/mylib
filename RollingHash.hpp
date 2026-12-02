@@ -68,6 +68,11 @@ struct RollingHash {
         return ret;
     }
 
+    // Concatenate two half-open intervals of this sequence.
+    std::uint64_t concat(int l1, int r1, int l2, int r2) const {
+        return concat(get(l1, r1), get(l2, r2), r2 - l2);
+    }
+
 private:
     inline static std::uint64_t seed = 0;
 
