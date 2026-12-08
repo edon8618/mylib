@@ -3,7 +3,7 @@ qandori FPS用追加ライブラリ（3本）
 product_of_polynomials.hpp
 stirling_number.hpp
 sparse_pow_mul.hpp
-各使用説明は docs/ の同名txt。
+ライブラリ一覧と使用例は ../docs/README.md を参照。
 
 qandoriのソースは同梱していません。
 https://github.com/qandori/cp-library
@@ -17,7 +17,7 @@ tests/test.cpp: 乱数seed固定の愚直比較・DP比較・境界条件検証�
 g++ -std=c++20 -O2 -I/path/to/cp-library -I. tests/test.cpp -o test
 ./test
 
-tests/example_*.cpp: 各txtに掲載した独立した使用例。
+tests/example_*.cpp: 独立した使用例。
 ソースコードを変更せず同じファイルを複数回includeしてもよいよう、
 #pragma once と inline を使用しています。
 

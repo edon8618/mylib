@@ -1,5 +1,4 @@
 #pragma once
-//https://atcoder.jp/contests/abc419/submissions/me
 // char_size: 文字の種類数 (例: 英小文字なら26, 数字なら10)
 // base: 基準となる文字 (例: 'a', 'A', '0')
 // stepは失敗辺も含めてうまくたどってくれる
