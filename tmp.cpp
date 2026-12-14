@@ -91,6 +91,22 @@ struct I128Hash {
     }
 };
 
+struct pllhash {
+    size_t operator()(const pair<ll,ll>& p) const {
+        auto mix=[](uint64_t x){
+            x ^= x >> 30;
+            x *= 0xbf58476d1ce4e5b9ULL;
+            x ^= x >> 27;
+            x *= 0x94d049bb133111ebULL;
+            return x ^ (x >> 31);
+        };
+        return mix(p.first) ^ (mix(p.second) + 0x9e3779b97f4a7c15ULL);
+    }
+};
+// unordered_map<pair<ll,ll>,ll,pllhash> mp;
+// unordered_set<pair<ll,ll>,pllhash> st;
+
+
 
 
 // vl fact;
@@ -100,21 +116,12 @@ struct I128Hash {
 // }
 
 // using mint = ld;
-using mint = modint998244353;//static_modint<998244353>
+// using mint = modint998244353;//static_modint<998244353>
 // using mint = modint1000000007;//static_modint<1000000007>
 // using mint = static_modint<922267487>;   // 多分落とされにくい NOT ntt-friendly
 // using mint = static_modint<469762049>;   // ntt-friendly
 // using mint = static_modint<167772161>;   // ntt-friendly
 // using mint = modint;//mint::set_mod(mod);
-
-// ll const mod=1000000007ll;
-// ll const mod=998244353ll;
-// ll modrui(ll a,ll b,ll mod){
-//     a%=mod;
-//     if(b==0)return 1;
-//     if(b%2==1) return a*modrui(a*a%mod,b/2,mod)%mod;
-//     return modrui(a*a%mod,b/2,mod)%mod;
-// }
 
 // void incr(vl &v,ll n){// n進法
 //     ll k=v.size();
@@ -172,12 +179,12 @@ using mint = modint998244353;//static_modint<998244353>
 
 
 
+
+
+
 void solve(){
 
 }
-
-
-
 
 int main(){
     ios::sync_with_stdio(false);
