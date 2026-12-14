@@ -123,18 +123,13 @@ struct pllhash {
 // using mint = static_modint<167772161>;   // ntt-friendly
 // using mint = modint;//mint::set_mod(mod);
 
-// void incr(vl &v,ll n){// n進法
+// void incr(vl &v,ll n){// n進法（先頭が最下位桁）
 //     ll k=v.size();
-//     v[k-1]++;
-//     ll now=k-1;
-//     while (v[now]>=n)
-//     {
-//         v[now]=0;
-//         if(now==0)break;
-//         v[now-1]++;
-//         now--;
+//     for(ll i=0;i<k;i++){
+//         v[i]++;
+//         if(v[i]<n)break;
+//         v[i]=0;
 //     }
-//     return;
 // }
 
 // vector<mint> fact,invf;
