@@ -24,6 +24,7 @@
 | ライブラリ | 用途 |
 | --- | --- |
 | [AVL 木の順序統計付き多重集合](AVLtree.md) | 重複を許すキーの挿入・削除、順位、順位からの要素取得を行います。 |
+| [高速ハッシュマップ](fast_hashmap.md) | 整数・複合型のキーに対応する高速な連想配列です。 |
 | [Binary Trie](binarytrie.md) | 整数の多重集合に対し、指定値との XOR を取った順で順位・個数を求めます。 |
 | [Implicit Treap](implicit_treap.md) | 挿入・削除できる列で、半開区間の集約、一括更新、反転を扱います。 |
 | [Segment Tree Beats](SegtreeBeats.md) | 区間加算、各要素の上限・下限による切り詰め、区間和を扱います。 |
