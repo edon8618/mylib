@@ -82,6 +82,41 @@ struct Timer {
     }
 };
 
+inline istream& operator>>(istream& is, __int128_t& x) {
+    string s;
+    if (!(is >> s)) return is;
+    size_t i = 0;
+    bool neg = s[0] == '-';
+    if (neg || s[0] == '+') ++i;
+    const __uint128_t lim = (__uint128_t(1) << 127) - !neg;
+    __uint128_t v = 0;
+    if (i == s.size()) {
+        is.setstate(ios::failbit);
+        return is;
+    }
+    for (; i < s.size(); ++i) {
+        if (s[i] < '0' || s[i] > '9' || v > (lim - (s[i] - '0')) / 10) {
+            is.setstate(ios::failbit);
+            return is;
+        }
+        v = v * 10 + (s[i] - '0');
+    }
+    x = neg && v ? -__int128_t(v - 1) - 1 : __int128_t(v);
+    return is;
+}
+
+inline ostream& operator<<(ostream& os, __int128_t x) {
+    __uint128_t v = x < 0 ? -__uint128_t(x) : __uint128_t(x);
+    char s[41];
+    char* p = s + sizeof(s);
+    do {
+        *--p = char('0' + v % 10);
+        v /= 10;
+    } while (v);
+    if (x < 0) *--p = '-';
+    return os << string_view(p, s + sizeof(s) - p);
+}
+
 struct I128Hash {
     size_t operator()(__int128_t a) const {
         uint64_t x = (uint64_t)a ^ (uint64_t)((__uint128_t)a>>64);
