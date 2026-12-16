@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/geometoric/geo_int.md
 #pragma once
 #include <bits/stdc++.h>
 

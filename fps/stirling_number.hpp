@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/fps/stirling_number.md
 #pragma once
 #include <vector>
 #include <stdexcept>

@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/geometoric/geo_real.md
 #pragma once
 #include <bits/stdc++.h>
 

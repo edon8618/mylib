@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/KSum.md
 #pragma once
 
 // Requires qandori's fps/fps.hpp to be included BEFORE this header.

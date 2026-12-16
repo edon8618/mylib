@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/mcf_graph.md
 #pragma once
 // Standalone minimum-cost flow with arbitrary signed costs and negative cycles.
 // Uses feasible-flow optimization by integral epsilon cost-scaling.

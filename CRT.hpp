@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/CRT.md
 #pragma once
 /** CRT(r1,m1,r2,m2) -> {normalized residue, lcm}; no solution -> {0,0}.
  * T: signed integer (__int128 allowed) or boost::multiprecision::cpp_int.

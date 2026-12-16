@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/SA%2BLCP%2BRMQ.md
 #pragma once
 /**https://codeforces.com/contest/2225/submission/372125686
  * @brief SALCPRMQ (Suffix Array + LCP + O(1) RMQ)

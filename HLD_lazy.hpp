@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/HLD_lazy.md
 #pragma once
 /**https://judge.yosupo.jp/submission/364486
  * https://judge.yosupo.jp/submission/364492

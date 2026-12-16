@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/floor%20ceil.md
 #pragma once
 // Signed ll division, rounded mathematically. Throws if divisor is zero or result cannot fit.
 ll ceil(ll a, ll b) {

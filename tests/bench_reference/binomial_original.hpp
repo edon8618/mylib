@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/tests/bench_reference/binomial_original.md
 /** https://judge.yosupo.jp/submission/364786
  *  https://atcoder.jp/contests/arc117/submissions/74751959
  * 任意 mod における二項係数

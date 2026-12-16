@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/implicit_treap.md
 #pragma once
 // https://judge.yosupo.jp/submission/326817
 template<

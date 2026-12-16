@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/matrix%20%2Bprod%2Cpow.md
 #pragma once
 //http://atcoder.jp/contests/abc236/submissions/73613608
 //https://judge.yosupo.jp/submission/355510

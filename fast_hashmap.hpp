@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/fast_hashmap.md
 #pragma once
 #include <algorithm>
 #include <array>

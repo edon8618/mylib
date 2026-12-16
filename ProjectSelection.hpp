@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/ProjectSelection.md
 #pragma once
 /**https://atcoder.jp/contests/abc326/submissions/76493824
  * @brief 燃やす埋める (Project Selection Problem)

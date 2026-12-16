@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/Static2Dsegtree.md
 #pragma once
 /**https://judge.yosupo.jp/submission/379073
  * --- Static 2D Segment Tree (事前構築型 2次元セグメント木) ---

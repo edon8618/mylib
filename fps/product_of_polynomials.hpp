@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/fps/product_of_polynomials.md
 #pragma once
 #include <queue>
 #include <vector>

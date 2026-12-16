@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/RectangleUnion.md
 #pragma once
 // 長方形の和集合の面積を求めるための構造体
 // 内部で ACL の lazy_segtree を使用していますが、

@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/mcf_graph_lb.md
 #pragma once
 // Minimum-cost b-flow / s-t flow with signed lower bounds and negative costs.
 // Supports negative-cost cycles via integral epsilon cost-scaling push-relabel.

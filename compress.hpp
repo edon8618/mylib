@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/compress.md
 #pragma once
 template <typename T>
 struct Compress {

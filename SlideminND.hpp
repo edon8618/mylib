@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/SlideminND.md
 #pragma once
 // 内部処理用のヘルパー関数群（ユーザーが直接呼ぶ必要はありません）
 namespace SlideMinND {

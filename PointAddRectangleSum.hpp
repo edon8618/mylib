@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/PointAddRectangleSum.md
 #pragma once
 /**
  * @brief Point Add Rectangle Sum (2次元点追加・矩形和クエリ)

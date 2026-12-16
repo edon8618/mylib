@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/ArbitraryModBinomial.md
 #pragma once
 /** https://judge.yosupo.jp/submission/364786
  *  https://atcoder.jp/contests/arc117/submissions/74751959

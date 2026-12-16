@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/LinkCutTree.md
 #pragma once
 #include <algorithm>
 #include <cassert>

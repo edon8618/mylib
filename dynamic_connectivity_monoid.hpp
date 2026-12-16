@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/dynamic_connectivity_monoid.md
 #pragma once
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3,unroll-loops")

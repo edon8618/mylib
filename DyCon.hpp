@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/DyCon.md
 #pragma once
 // https://judge.yosupo.jp/submission/331268
 // UnionFindUndo: 成分ごとにモノイド S を保持し、unite/prod をロールバック可能にする

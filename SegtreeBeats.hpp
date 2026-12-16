@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/SegtreeBeats.md
 #pragma once
 //https://judge.yosupo.jp/submission/358536
 struct SegTreeBeats {

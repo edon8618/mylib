@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/PartialIntervalHittingSet.md
 #pragma once
 
 // Partial Interval Hitting Set (maximum weighted interval stabbing).

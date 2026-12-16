@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/non_multiple_cycle.md
 #pragma once
 #include <algorithm>
 #include <cassert>

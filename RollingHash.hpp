@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/RollingHash.md
 #pragma once
 
 #include <cassert>

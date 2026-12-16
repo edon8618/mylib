@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/range_set.md
 #pragma once
 template <class T>
 struct range_set {

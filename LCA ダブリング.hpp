@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/LCA%20%E3%83%80%E3%83%96%E3%83%AA%E3%83%B3%E3%82%B0.md
 #pragma once
 
 struct LCA{

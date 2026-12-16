@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/Mincostflow_with_Negative.md
 #pragma once
 /** https://atcoder.jp/contests/abc247/submissions/73798754
  ** https://judge.yosupo.jp/submission/357342

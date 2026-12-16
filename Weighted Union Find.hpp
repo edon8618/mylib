@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/Weighted%20Union%20Find.md
 #pragma once
 // weighted unionfind
 struct WeightedUnionFind {

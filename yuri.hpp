@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/yuri.md
 #pragma once
 // https://atcoder.jp/contests/abc244/submissions/73762024
 // 有理数

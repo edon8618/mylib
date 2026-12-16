@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/IntervalMap.md
 #pragma once
 
 //https://atcoder.jp/contests/abc255/submissions/73962710

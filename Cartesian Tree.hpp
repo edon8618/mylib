@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/Cartesian%20Tree.md
 #pragma once
 /* https://judge.yosupo.jp/submission/347989
  * Cartesian Tree (O(N) Construction)

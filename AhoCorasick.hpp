@@ -1,3 +1,4 @@
+// https://github.com/edon8618/mylib/blob/main/docs/AhoCorasick.md
 #pragma once
 // char_size: 文字の種類数 (例: 英小文字なら26, 数字なら10)
 // base: 基準となる文字 (例: 'a', 'A', '0')
