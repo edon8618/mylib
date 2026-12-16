@@ -1,193 +1,126 @@
 // https://github.com/edon8618/mylib/blob/main/docs/Static2Dsegtree.md
 #pragma once
-/**https://judge.yosupo.jp/submission/379073
- * --- Static 2D Segment Tree (事前構築型 2次元セグメント木) ---
- * * [特徴]
- * - 空間計算量 O(N log N) / クエリ O(log^2 N) の高速・省メモリ仕様
- * - 逆元が不要な演算 (Min, Max, GCDなど) の矩形取得が可能
- * * [使い方]
- * // 1. 乗せるモノイドの定義 (ACLと同じインターフェース)
- * using S = long long;
- * S op(S a, S b) { return a + b; }  // 演算 (Max, Min, + など)
- * S e() { return 0; }               // 単位元
- * * // 2. 座標の事前登録と構築 (オフライン)
- * // ※ 構築後に点が追加されることはないため、クエリで登場する座標もすべて入れる,setとaddで使う座標のみ登録すればよい
- * vector<pair<long long, long long>> pts;
- * pts.push_back({x1, y1});
- * pts.push_back({x2, y2});
- * Static2DSegTree<S, op, e> seg(pts);
- * * // 3. クエリ操作
- * seg.add(x, y, val);  // 座標(x, y) の現在の値に val を作用させる ( op(現在値, val) )
- * seg.set(x, y, val);  // 座標(x, y) の値を val で上書きする
- * S v = seg.get(x, y); // 座標(x, y) の現在の値を取得する (未登録座標なら e() が返る)
- * * // 矩形領域 [min_x, max_x) × [min_y, max_y) の演算結果を取得する (半開区間)
- * S ans = seg.prod(min_x, max_x, min_y, max_y);
- */
-template <class S, S (*op)(S, S), S (*e)(), class Coord = long long>
+#include <algorithm>
+#include <cassert>
+#include <cstddef>
+#include <utility>
+#include <vector>
+
+// Coordinate-registered 2D segment tree for a commutative monoid.
+template<class S, S (*op)(S,S), S (*e)(), class Coord=long long>
 struct Static2DSegTree {
-  private:
-    int n;
-    std::vector<Coord> xs;
-    std::vector<std::vector<Coord>> ys;
-    std::vector<std::vector<S>> d;
+private:
+    struct Node { std::size_t off=0; int len=0; int block=0; };
+    struct Block { unsigned long long l=0,r=0; int pl=0,pr=0; };
+    struct Link { int parent, sibling; };
+    int n=1;
+    std::vector<Coord> xs, ys, leaf_ys;
+    std::vector<Node> tr;
+    std::vector<Link> links;
+    std::vector<Block> blocks;
+    std::vector<S> d;
 
-    int get_y_idx(int k, Coord y) const {
-        return std::lower_bound(ys[k].begin(), ys[k].end(), y) - ys[k].begin();
+    int x_rank(Coord x) const {return int(std::lower_bound(xs.begin(),xs.end(),x)-xs.begin());}
+    int y_rank(Coord y) const {return int(std::lower_bound(ys.begin(),ys.end(),y)-ys.begin());}
+    int point_rank(int k,Coord y) const {
+        auto nd=tr[k]; if(!nd.len)return -1;
+        auto first=leaf_ys.begin()+nd.off,last=first+nd.len;
+        auto it=std::lower_bound(first,last,y);
+        return it!=last && *it==y ? int(it-first) : -1;
     }
-
-    S inner_prod(int k, Coord min_y, Coord max_y) const {
-        int l = std::lower_bound(ys[k].begin(), ys[k].end(), min_y) - ys[k].begin();
-        int r = std::lower_bound(ys[k].begin(), ys[k].end(), max_y) - ys[k].begin();
-        l += ys[k].size();
-        r += ys[k].size();
-        S sml = e(), smr = e();
-        while (l < r) {
-            if (l & 1) sml = op(sml, d[k][l++]);
-            if (r & 1) smr = op(d[k][--r], smr);
-            l >>= 1;
-            r >>= 1;
-        }
-        return op(sml, smr);
+    S leaf(int k,int y) const {auto nd=tr[k];return d[2*nd.off+nd.len+y];}
+    void inner_set(Node nd,int y,S val) {
+        auto off=2*nd.off; int i=y+nd.len; d[off+i]=val;
+        while(i>>=1) d[off+i]=op(d[off+2*i],d[off+2*i+1]);
     }
-
-  public:
-    // コンストラクタ：使う可能性のある座標のペアを全部渡す
-    Static2DSegTree(std::vector<std::pair<Coord, Coord>> pts) {
-        std::sort(pts.begin(), pts.end());
-        pts.erase(std::unique(pts.begin(), pts.end()), pts.end());
-        
-        for (auto p : pts) xs.push_back(p.first);
-        xs.erase(std::unique(xs.begin(), xs.end()), xs.end());
-
-        n = 1;
-        while (n < (int)xs.size()) n *= 2;
-
-        ys.resize(2 * n);
-        d.resize(2 * n);
-
-        for (auto p : pts) {
-            int x_idx = std::lower_bound(xs.begin(), xs.end(), p.first) - xs.begin();
-            ys[x_idx + n].push_back(p.second);
-        }
-
-        for (int i = 0; i < n; i++) {
-            std::sort(ys[i + n].begin(), ys[i + n].end());
-            ys[i + n].erase(std::unique(ys[i + n].begin(), ys[i + n].end()), ys[i + n].end());
-        }
-
-        for (int i = n - 1; i > 0; i--) {
-            std::set_union(ys[2 * i].begin(), ys[2 * i].end(),
-                           ys[2 * i + 1].begin(), ys[2 * i + 1].end(),
-                           std::back_inserter(ys[i]));
-            ys[i].erase(std::unique(ys[i].begin(), ys[i].end()), ys[i].end());
-        }
-
-        for (int i = 1; i < 2 * n; i++) {
-            d[i].assign(2 * ys[i].size(), e());
+    void inner_add(Node nd,int y,S val) {
+        auto off=2*nd.off;
+        for(int i=y+nd.len;i;i>>=1) d[off+i]=op(d[off+i],val);
+    }
+    static int pop(unsigned long long x) {return __builtin_popcountll(x);}
+    std::pair<int,int> child_rank(Node nd,int i) const {
+        const auto &b=blocks[nd.block+(i>>6)];
+        auto mask=(1ULL<<(i&63))-1;
+        return {b.pl+pop(b.l&mask),b.pr+pop(b.r&mask)};
+    }
+    S inner_range(int k,int l,int r) const {
+        auto nd=tr[k]; if(l==r)return e();auto off=2*nd.off;
+        if(l==0&&r==nd.len)return d[off+1];
+        S ans=e();for(l+=nd.len,r+=nd.len;l<r;l>>=1,r>>=1){if(l&1)ans=op(ans,d[off+l++]);if(r&1)ans=op(ans,d[off+--r]);}return ans;
+    }
+    S query(int k,int l,int r,int a,int b,int yl,int yr)const{
+        if(yl==yr)return e();
+        if(a<=l&&r<=b)return inner_range(k,yl,yr);
+        auto nd=tr[k];auto [ll,lr]=child_rank(nd,yl);auto [rl,rr]=child_rank(nd,yr);
+        int mid=l+(r-l)/2;
+        if(b<=mid)return query(2*k,l,mid,a,b,ll,rl);
+        if(a>=mid)return query(2*k+1,mid,r,a,b,lr,rr);
+        return op(query(2*k,l,mid,a,b,ll,rl),query(2*k+1,mid,r,a,b,lr,rr));
+    }
+    template<bool Add> void update(Coord x,Coord y,S val) {
+        int xi=x_rank(x); assert(xi<(int)xs.size() && xs[xi]==x);
+        if(xi==(int)xs.size() || xs[xi]!=x)return;
+        int k=xi+n,j=point_rank(k,y); assert(j>=0); if(j<0)return;
+        for(;;) {
+            auto nd=tr[k];
+            if constexpr(Add)inner_add(nd,j,val);else inner_set(nd,j,val);
+            if(k==1)break;
+            auto link=links[nd.off+j];
+            if constexpr(!Add)if(link.sibling>=0)val=op(val,leaf(k^1,link.sibling));
+            j=link.parent;k>>=1;
         }
     }
-
-    void set(Coord x, Coord y, S val) {
-        auto it = std::lower_bound(xs.begin(), xs.end(), x);
-        assert(it != xs.end() && *it == x);
-        int x_idx = (it - xs.begin()) + n;
-
-        int y_idx = get_y_idx(x_idx, y);
-        assert(y_idx < (int)ys[x_idx].size() && ys[x_idx][y_idx] == y);
-        int p = y_idx + ys[x_idx].size();
-        d[x_idx][p] = val;
-        while (p >>= 1) d[x_idx][p] = op(d[x_idx][2 * p], d[x_idx][2 * p + 1]);
-
-        x_idx >>= 1;
-        while (x_idx > 0) {
-            y_idx = get_y_idx(x_idx, y);
-            p = y_idx + ys[x_idx].size();
-
-            S l_val = e(), r_val = e();
-            int l_child = 2 * x_idx, r_child = 2 * x_idx + 1;
-
-            int l_y_idx = get_y_idx(l_child, y);
-            if (l_y_idx < (int)ys[l_child].size() && ys[l_child][l_y_idx] == y) {
-                l_val = d[l_child][l_y_idx + ys[l_child].size()];
+public:
+    Static2DSegTree(std::vector<std::pair<Coord,Coord>> pts) {
+        std::sort(pts.begin(),pts.end());
+        pts.erase(std::unique(pts.begin(),pts.end()),pts.end());
+        for(auto& p:pts)if(xs.empty()||xs.back()!=p.first)xs.push_back(p.first);
+        while(n<(int)xs.size())n*=2;
+        tr.resize(2*n);
+        int levels=1;for(int k=n;k>1;k>>=1)++levels;
+        std::vector<Coord> ranks;
+        ranks.reserve(pts.size()*std::size_t(levels));
+        leaf_ys.reserve(pts.size());
+        int k=n-1;
+        for(std::size_t i=0;i<pts.size();++i){
+            if(i==0 || pts[i-1].first!=pts[i].first){++k;tr[k].off=ranks.size();}
+            ranks.push_back(pts[i].second);leaf_ys.push_back(pts[i].second);++tr[k].len;
+        }
+        links.resize(ranks.size());
+        for(k=n-1;k>0;--k){
+            auto a=tr[2*k],b=tr[2*k+1];
+            tr[k].off=ranks.size();tr[k].block=int(blocks.size());int i=0,j=0,t=0;
+            while(i<a.len||j<b.len){
+                if(!(t&63))blocks.push_back({0,0,i,j});
+                auto &bl=blocks.back();auto bit=1ULL<<(t&63);
+                if(j==b.len || (i<a.len && ranks[a.off+i]<ranks[b.off+j])){
+                    bl.l|=bit;links[a.off+i]={t,-1};ranks.push_back(ranks[a.off+i]);++i;
+                }else if(i==a.len || ranks[b.off+j]<ranks[a.off+i]){
+                    bl.r|=bit;links[b.off+j]={t,-1};ranks.push_back(ranks[b.off+j]);++j;
+                }else{
+                    bl.l|=bit;bl.r|=bit;links[a.off+i]={t,j};links[b.off+j]={t,i};ranks.push_back(ranks[a.off+i]);++i;++j;
+                }
+                ++t;
             }
-            int r_y_idx = get_y_idx(r_child, y);
-            if (r_y_idx < (int)ys[r_child].size() && ys[r_child][r_y_idx] == y) {
-                r_val = d[r_child][r_y_idx + ys[r_child].size()];
-            }
-
-            d[x_idx][p] = op(l_val, r_val);
-            while (p >>= 1) d[x_idx][p] = op(d[x_idx][2 * p], d[x_idx][2 * p + 1]);
-            x_idx >>= 1;
+            if(!(t&63))blocks.push_back({0,0,i,j});
+            tr[k].len=t;
+            if(k>1)links.resize(ranks.size());
         }
+        auto total=ranks.size();
+        ys.assign(ranks.begin()+tr[1].off,ranks.begin()+tr[1].off+tr[1].len);
+        std::vector<Coord>().swap(ranks);
+        d.assign(2*total,e());
     }
-
-    // 現在の値に val を作用（加算）させるメソッド
-    void add(Coord x, Coord y, S val) {
-        auto it = std::lower_bound(xs.begin(), xs.end(), x);
-        assert(it != xs.end() && *it == x);
-        int x_idx = (it - xs.begin()) + n;
-
-        int y_idx = get_y_idx(x_idx, y);
-        assert(y_idx < (int)ys[x_idx].size() && ys[x_idx][y_idx] == y);
-        int p = y_idx + ys[x_idx].size();
-        
-        // --- 上書きではなく op で累積 ---
-        d[x_idx][p] = op(d[x_idx][p], val); 
-        // --------------------------------
-        
-        while (p >>= 1) d[x_idx][p] = op(d[x_idx][2 * p], d[x_idx][2 * p + 1]);
-
-        x_idx >>= 1;
-        while (x_idx > 0) {
-            y_idx = get_y_idx(x_idx, y);
-            p = y_idx + ys[x_idx].size();
-
-            S l_val = e(), r_val = e();
-            int l_child = 2 * x_idx, r_child = 2 * x_idx + 1;
-
-            int l_y_idx = get_y_idx(l_child, y);
-            if (l_y_idx < (int)ys[l_child].size() && ys[l_child][l_y_idx] == y) {
-                l_val = d[l_child][l_y_idx + ys[l_child].size()];
-            }
-            int r_y_idx = get_y_idx(r_child, y);
-            if (r_y_idx < (int)ys[r_child].size() && ys[r_child][r_y_idx] == y) {
-                r_val = d[r_child][r_y_idx + ys[r_child].size()];
-            }
-
-            d[x_idx][p] = op(l_val, r_val);
-            while (p >>= 1) d[x_idx][p] = op(d[x_idx][2 * p], d[x_idx][2 * p + 1]);
-            x_idx >>= 1;
-        }
+    void set(Coord x,Coord y,S val){update<false>(x,y,val);}
+    void add(Coord x,Coord y,S val){update<true>(x,y,val);}
+    S get(Coord x,Coord y) const {
+        int xi=x_rank(x);if(xi==(int)xs.size()||xs[xi]!=x)return e();
+        int k=xi+n,j=point_rank(k,y);return j<0?e():leaf(k,j);
     }
-
-    S prod(Coord min_x, Coord max_x, Coord min_y, Coord max_y) const {
-        if (min_x >= max_x || min_y >= max_y) return e();
-        int l = std::lower_bound(xs.begin(), xs.end(), min_x) - xs.begin();
-        int r = std::lower_bound(xs.begin(), xs.end(), max_x) - xs.begin();
-        l += n;
-        r += n;
-        S sml = e(), smr = e();
-        while (l < r) {
-            if (l & 1) sml = op(sml, inner_prod(l++, min_y, max_y));
-            if (r & 1) smr = op(inner_prod(--r, min_y, max_y), smr);
-            l >>= 1;
-            r >>= 1;
-        }
-        return op(sml, smr);
-    }
-
-    S get(Coord x, Coord y) const {
-        auto it = std::lower_bound(xs.begin(), xs.end(), x);
-        // 登録されていないX座標なら単位元を返す
-        if (it == xs.end() || *it != x) return e();
-        
-        int x_idx = (it - xs.begin()) + n;
-        int y_idx = get_y_idx(x_idx, y);
-        
-        // 登録されていないY座標なら単位元を返す
-        if (y_idx >= (int)ys[x_idx].size() || ys[x_idx][y_idx] != y) return e();
-        
-        // 葉ノードの値を直接返す
-        return d[x_idx][y_idx + ys[x_idx].size()];
+    S prod(Coord min_x,Coord max_x,Coord min_y,Coord max_y) const {
+        if(min_x>=max_x||min_y>=max_y)return e();
+        int l=x_rank(min_x)+n,r=x_rank(max_x)+n;if(l==r)return e();
+        int a=y_rank(min_y),b=y_rank(max_y);if(a==b)return e();
+        return query(1,0,n,l-n,r-n,a,b);
     }
 };
