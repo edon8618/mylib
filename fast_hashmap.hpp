@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/fast_hashmap.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/fast_hashmap.md
 #include <algorithm>
 #include <array>
 #include <chrono>

@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/geometoric/geo_int.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/geometoric/geo_int.md
 #include <bits/stdc++.h>
 
 // Integer geometry: all predicates and squared lengths are exact.

@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/DynamicLiChaoTree.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/DynamicLiChaoTree.md
 /** Dynamic Li Chao Tree: maximum queries, closed domain [min_x,max_x].
  * add_segment(m,c,l,r) uses a half-open interval [l,r).
  * Integer comparisons/evaluations use __int128; query throws if result cannot fit T.

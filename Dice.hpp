@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/Dice.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/Dice.md
 #include <vector>
 #include <array>
 #include <algorithm>

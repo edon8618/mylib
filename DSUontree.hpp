@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/DSUontree.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/DSUontree.md
 /** https://atcoder.jp/contests/abc454/submissions/75098909
  * DSU on Tree (Sack) - 1次元配列グラフ＋オイラーツアー爆速版
  *

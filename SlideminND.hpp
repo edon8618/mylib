@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/SlideminND.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/SlideminND.md
 // 内部処理用のヘルパー関数群（ユーザーが直接呼ぶ必要はありません）
 namespace SlideMinND {
     // 1. 再帰的に要素の型（T）を判定

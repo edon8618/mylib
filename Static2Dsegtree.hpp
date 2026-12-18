@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/Static2Dsegtree.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/Static2Dsegtree.md
 #include <algorithm>
 #include <cassert>
 #include <cstddef>

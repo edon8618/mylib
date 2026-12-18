@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/mf_graph.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/mf_graph.md
 // Standalone max-flow engine. ACL-like interface, C++17.
 // Namespace avoids collisions with atcoder::mf_graph.
 // Signed integral capacity required for lower-bound adapters.

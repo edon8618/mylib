@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/PartialIntervalHittingSet.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/PartialIntervalHittingSet.md
 
 // Partial Interval Hitting Set (maximum weighted interval stabbing).
 // Dependency: Mincostflow_with_Negative.hpp from mylib (which uses ACL).

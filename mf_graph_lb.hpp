@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/mf_graph_lb.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/mf_graph_lb.md
 // Maximum flow / feasible circulation with arbitrary signed lower bounds.
 // C++17 (GNU extension __int128 for checked arithmetic).
 // All methods that solve a flow problem start from scratch.

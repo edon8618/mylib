@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/PointAddRectangleSum.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/PointAddRectangleSum.md
 /**
  * @brief Point Add Rectangle Sum (2次元点追加・矩形和クエリ)
  * @tparam C 座標の型 (int, long long など)

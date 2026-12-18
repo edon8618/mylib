@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/HLD_lazy.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/HLD_lazy.md
 /**https://judge.yosupo.jp/submission/364486
  * https://judge.yosupo.jp/submission/364492
  * https://yukicoder.me/submissions/1156683

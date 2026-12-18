@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/angle_sort.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/angle_sort.md
 // {0,0}は取り除いておかないと壊れる
 struct Angle {
     ll x, y;

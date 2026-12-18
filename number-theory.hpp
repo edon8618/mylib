@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/number-theory.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/number-theory.md
 
 /*
 ============================================================

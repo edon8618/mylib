@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/LinkCutTree.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/LinkCutTree.md
 #include <algorithm>
 #include <cassert>
 #include <cstdint>

@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/binarytrie.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/binarytrie.md
 // https://atcoder.jp/contests/abc451/submissions/76983072
 // T: 扱う整数の型 (int, long long)
 // MAX_LOG: 最大ビット数 (intなら30, long longなら60)

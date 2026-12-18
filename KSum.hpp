@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/KSum.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/KSum.md
 
 // Requires qandori's fps/fps.hpp to be included BEFORE this header.
 // Uses its mint (mod 998244353), fps, and ntt(vector<mint>&, bool).

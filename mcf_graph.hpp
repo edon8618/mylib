@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/mcf_graph.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/mcf_graph.md
 // Standalone minimum-cost flow with arbitrary signed costs and negative cycles.
 // Uses feasible-flow optimization by integral epsilon cost-scaling.
 // Namespace avoids collisions with atcoder::mcf_graph.

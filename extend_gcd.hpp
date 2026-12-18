@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/extend_gcd.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/extend_gcd.md
 //https://atcoder.jp/contests/abc371/submissions/72833170
 // 引数の型はすべて<T>でそろえる
 // a*x + b*y == d

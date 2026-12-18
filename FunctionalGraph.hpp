@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/FunctionalGraph.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/FunctionalGraph.md
 #include <bits/stdc++.h>
 
 // Static functional graph, 0 <= to[v] < n, n >= 1.

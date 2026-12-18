@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/compress.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/compress.md
 template <typename T>
 struct Compress {
     vector<T> xs;

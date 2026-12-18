@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/KMP.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/KMP.md
 //https://atcoder.jp/contests/abc257/submissions/73981766
 // --- KMP法の pi配列（Prefix function）を構築する関数 ---
 // 引数: 文字列 s

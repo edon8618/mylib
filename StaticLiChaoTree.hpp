@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/StaticLiChaoTree.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/StaticLiChaoTree.md
 /**https://judge.yosupo.jp/submission/345877
  * T=ll  N, Q <= 2*10^5   802 ms  95.36 Mib
  **https://judge.yosupo.jp/submission/345878

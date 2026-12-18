@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/ProjectSelection.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/ProjectSelection.md
 /**https://atcoder.jp/contests/abc326/submissions/76493824
  * @brief 燃やす埋める (Project Selection Problem)
  * * 最小カット（最大流）を用いて、N個の変数を 0 (S側) か 1 (T側) のどちらかに

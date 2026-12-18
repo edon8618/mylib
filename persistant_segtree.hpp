@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/persistant_segtree.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/persistant_segtree.md
 // 永続セグメント木
 // ACLのsegtreeと同様のインターフェース
 template <class S, S (*op)(S, S), S (*e)()>

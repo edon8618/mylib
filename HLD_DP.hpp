@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/HLD_DP.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/HLD_DP.md
 /** https://atcoder.jp/contests/abc269/submissions/74228386
  * 
  * Heavy-Light Tree DP (Static) / HLD + 分割統治による木DPライブラリ

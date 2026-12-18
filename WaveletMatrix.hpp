@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/WaveletMatrix.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/WaveletMatrix.md
 
 /**
  * @brief 完備辞書 (Bit Vector)

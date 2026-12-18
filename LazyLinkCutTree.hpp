@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/LazyLinkCutTree.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/LazyLinkCutTree.md
 #include <algorithm>
 #include <cassert>
 #include <cstdint>

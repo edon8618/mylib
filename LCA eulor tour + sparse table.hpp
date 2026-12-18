@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/LCA%20eulor%20tour%20%2B%20sparse%20table.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/LCA%20eulor%20tour%20%2B%20sparse%20table.md
 /*https://judge.yosupo.jp/submission/345247
 オイラーツアー + Sparse Table
 

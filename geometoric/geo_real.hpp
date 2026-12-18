@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/geometoric/geo_real.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/geometoric/geo_real.md
 #include <bits/stdc++.h>
 
 // Floating point geometry: long double for constructions involving division,

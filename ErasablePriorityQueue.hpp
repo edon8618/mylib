@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/ErasablePriorityQueue.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/ErasablePriorityQueue.md
 /** https://atcoder.jp/contests/abc170/submissions/75901545
  * push, erase, pop, top, empty, size
  */

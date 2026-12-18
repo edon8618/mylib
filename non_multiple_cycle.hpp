@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/non_multiple_cycle.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/non_multiple_cycle.md
 #include <algorithm>
 #include <cassert>
 #include <numeric>

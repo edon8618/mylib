@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/linear_matroid_parity.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/linear_matroid_parity.md
 // Linear Matroid Parity (unweighted) -- C++17, header-only.
 // Field: Mint is a type over an ODD PRIME field with Mint::mod(), Mint(int),
 //        +, -, *, /, ==, != (e.g. atcoder::modint998244353).

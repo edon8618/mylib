@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/IntervalMap.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/IntervalMap.md
 
 //https://atcoder.jp/contests/abc255/submissions/73962710
 // 属性（値）を持つ区間 [l, r) を管理する構造体

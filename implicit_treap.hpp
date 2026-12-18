@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/implicit_treap.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/implicit_treap.md
 // https://judge.yosupo.jp/submission/326817
 template<
     typename S, typename F,

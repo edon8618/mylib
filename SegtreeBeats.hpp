@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/SegtreeBeats.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/SegtreeBeats.md
 //https://judge.yosupo.jp/submission/358536
 struct SegTreeBeats {
     static constexpr ll INF = 2e18;

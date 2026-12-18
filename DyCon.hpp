@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/DyCon.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/DyCon.md
 // https://judge.yosupo.jp/submission/331268
 // UnionFindUndo: 成分ごとにモノイド S を保持し、unite/prod をロールバック可能にする
 template<typename S, S (*op)(const S, const S), S (*e)()>

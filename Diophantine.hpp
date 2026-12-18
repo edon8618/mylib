@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/Diophantine.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/Diophantine.md
 /** ll-only ax+by=c, count solutions with lx<=x<=rx and ly<=y<=ry.
  * Use Diophantine::count(a,b,c,lx,rx,ly,ry).
  * Internal arithmetic uses __int128; throws if solution count exceeds ll.

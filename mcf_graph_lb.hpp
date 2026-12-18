@@ -1,5 +1,5 @@
-// https://github.com/edon8618/mylib/blob/main/docs/mcf_graph_lb.md
 #pragma once
+// https://github.com/edon8618/mylib/blob/main/docs/mcf_graph_lb.md
 // Minimum-cost b-flow / s-t flow with signed lower bounds and negative costs.
 // Supports negative-cost cycles via integral epsilon cost-scaling push-relabel.
 // C++17 (GNU __int128 extension). Each solve starts from scratch.
