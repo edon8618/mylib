@@ -1,5 +1,4 @@
-#include "../LARSCH.hpp"
-#include "../MongeEdgeCount.hpp"
+#include "../MongeShortestPath.hpp"
 #include <iostream>
 #include <random>
 
@@ -28,8 +27,8 @@ void check(int n, W w) {
         ll exact = 0 <= k && k <= n ? best[k] : inf;
         prefix = min(prefix, exact);
         for (bool limited : {false, true}) {
-            auto result = limited ? monge_shortest_path_at_most(n, k, w)
-                                  : monge_shortest_path_exact(n, k, w);
+            auto result = limited ? monge_shortest_path_at_most(n + 1, k, w)
+                                  : monge_shortest_path_exact(n + 1, k, w);
             const auto& path = result.second;
             ll want = limited ? prefix : exact;
             assert(result.first == want);
@@ -48,6 +47,26 @@ void check(int n, W w) {
 }
 
 int main() {
+    auto never = [](int, int) { assert(false); return 0; };
+    assert(monge_shortest_path_exact(0, 0, never).second.empty());
+    assert(monge_shortest_path_at_most(0, 1, never).second.empty());
+
+    // 同じ頂点数を渡し、区間数と中継点数を区別する。
+    vector<ll> x{0, 2, 3, 6, 8, 10};
+    auto w = [&](int from, int to) {
+        ll d = x.at(to) - x.at(from);
+        return d * d;
+    };
+    auto [dist, pre] = monge_shortest_path(x.size(), w);
+    assert(dist.size() == x.size() && pre.size() == x.size() && dist.back() == 22);
+    auto split = monge_shortest_path_exact(x.size(), 3, w);
+    assert(split.first == 34 && (split.second == vector<int>{0, 2, 3, 5}));
+    for (int k : {0, 2}) {
+        auto result = monge_shortest_path_at_most(x.size(), k + 1, w);
+        assert(result.first == (k == 0 ? 100 : 34));
+        assert(result.second.back() == int(x.size()) - 1);
+    }
+
     // 罰金が境界をまたぐと、最適辺数が n から 1 に飛ぶ。
     for (int n = 0; n <= 12; ++n) {
         for (int c : {-7, 0, 7}) check(n, [=](int l, int r) { return 3 * (r - l) + c; });
@@ -77,17 +96,17 @@ int main() {
     using Wide = __int128_t;
     for (ll c : {numeric_limits<ll>::min(), numeric_limits<ll>::max()}) {
         auto w = [=](int, int) { return c; };
-        auto exact = monge_shortest_path_exact<Wide>(7, 5, w);
-        auto limit = monge_shortest_path_at_most<Wide>(7, 5, w);
+        auto exact = monge_shortest_path_exact<Wide>(8, 5, w);
+        auto limit = monge_shortest_path_at_most<Wide>(8, 5, w);
         assert(exact.first == Wide(c) * 5 && exact.second.size() == 6);
         assert(limit.first == Wide(c) * (c < 0 ? 5 : 1));
-        assert(monge_shortest_path_exact(7, 1, w).second.size() == 2);
+        assert(monge_shortest_path_exact(8, 1, w).second.size() == 2);
     }
     // 最適な中継点の追加コストが LLONG_MIN と LLONG_MAX の両方を取る。
     auto large = [](int, int r) {
         return r % 2 ? numeric_limits<ll>::min() : numeric_limits<ll>::max();
     };
-    auto exact = monge_shortest_path_exact<Wide>(8, 5, large);
+    auto exact = monge_shortest_path_exact<Wide>(9, 5, large);
     assert(exact.first == Wide(4) * numeric_limits<ll>::min() + numeric_limits<ll>::max());
     assert((exact.second == vector<int>{0, 1, 3, 5, 7, 8}));
     cout << "monge_edge_count PASS\n";

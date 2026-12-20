@@ -14,7 +14,7 @@ void check(int n, F value, Compare comp) {
         assert(0 <= from && from < now && now <= to && to <= n);
         return value(from, to);
     };
-    LARSCH solver(n, cost, comp);
+    LARSCH solver(n + 1, cost, comp);
     for (; now <= n; ++now) {
         int best = 0;
         for (int j = 1; j < now; ++j) {
@@ -48,19 +48,19 @@ void exhaustive(int n, int base, Compare comp) {
 
 // 両 API が同じ頂点番号で同じ距離・遷移元を返すことを確認する。
 void check_frog(const vector<ll>& x, ll c, const vector<ll>& want, const vector<int>& parent) {
-    int n = int(x.size()) - 1;
+    int n = int(x.size());
     auto w = [&](ll from, ll to) {
         ll d = x[to] - x[from];
         return d * d + c;
     };
     auto [dist, pre] = monge_shortest_path(n, w);
     assert(dist == want && pre == parent);
-    vector<ll> dp(n + 1);
+    vector<ll> dp(n);
     auto cost = [&](ll from, ll to) {
         return dp[from] + c + (x[to] - x[from]) * (x[to] - x[from]);
     };
     LARSCH solver(n, cost);
-    for (ll to = 1; to <= n; ++to) {
+    for (ll to = 1; to < n; ++to) {
         ll from = solver.get_argmin();
         dp[to] = cost(from, to);
         assert(from == pre[to] && dp[to] == dist[to]);
@@ -68,6 +68,8 @@ void check_frog(const vector<ll>& x, ll c, const vector<ll>& want, const vector<
 }
 
 int main() {
+    check_frog({}, 5, {}, {});
+    check_frog({0}, 5, {0}, {-1});
     check_frog({0, 1, 2, 3, 4, 5}, 5, {0, 6, 9, 14, 18, 23}, {-1, 0, 0, 0, 2, 2});
     check_frog({0, 2, 5, 6, 10}, 4, {0, 8, 21, 26, 46}, {-1, 0, 1, 2, 3});
     exhaustive(4, 3, less<>{});
@@ -89,7 +91,7 @@ int main() {
             assert(0 <= l && l < r && r <= n);
             return a[l] + b[r] - x[l] * y[r];
         };
-        auto [dp, pre] = monge_shortest_path(n, w);
+        auto [dp, pre] = monge_shortest_path(n + 1, w);
         vector<ll> want(n + 1);
         vector<int> parent(n + 1, -1);
         for (int r = 1; r <= n; ++r) {
@@ -112,7 +114,7 @@ int main() {
                 ll d = from - (mode == 1 ? to - 1 : (to - 1) / 3);
                 return mode == 0 ? 0LL : d * d;
             };
-            LARSCH solver(n, cost);
+            LARSCH solver(n + 1, cost);
             for (; now <= n; ++now) {
                 int from = solver.get_argmin();
                 assert(from == (mode == 0 ? 0 : mode == 1 ? now - 1 : (now - 1) / 3));
@@ -120,7 +122,7 @@ int main() {
             assert(calls <= 20LL * n);
         }
     }
-    auto [d, p] = monge_shortest_path<__int128_t>(10, [](int, int) { return -(1LL << 60); });
+    auto [d, p] = monge_shortest_path<__int128_t>(11, [](int, int) { return -(1LL << 60); });
     assert(d[10] == -__int128_t(10) * (1LL << 60) && p[10] == 9);
     cout << "LARSCH and monge_shortest_path PASS\n";
 }

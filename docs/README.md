@@ -76,8 +76,7 @@
 | [負閉路対応の最小費用流](mcf_graph.md) | 追加流量を最大にした後、各頂点の収支を固定して総費用を最小化します。 |
 | [重み付き区間刺し](PartialIntervalHittingSet.md) | 高々指定個数の点で刺せる閉区間の重みの合計を最大化します。 |
 | [Monotone Minima・SMAWK](MonotoneMinima.md) | 行ごとの最適列が単調な行列で、各行の最左最小列・最左最大列を求めます。 |
-| [LARSCH・Monge 最短路](LARSCH.md) | 完全単調な下三角行列の各行の最適列を順に求め、Monge な辺コストの DAG で最短距離と経路を復元します。 |
-| [辺数制限付き Monge 最短路](MongeEdgeCount.md) | ちょうど K 辺または高々 K 辺で終点に達する最小コストと経路を求めます。 |
+| [Monge 最短路・辺数制限付き Monge 最短路・LARSCH](MongeShortestPath.md) | Monge な DAG の最短路を求めます。辺数をちょうど K 本または高々 K 本に制限でき、完全単調な遷移も逐次処理できます。 |
 
 ## 数学・数論
 
