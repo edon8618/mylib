@@ -3,8 +3,33 @@
 #include <algorithm>
 #include <cassert>
 #include <functional>
-#include <numeric>
+#include <type_traits>
 #include <vector>
+
+namespace monotone_minima_detail {
+// col(p) から end_col まで走査し、p は次の行の探索開始位置に残す。
+template<class F, class Compare, class Column>
+int scan(int i, int& p, int end_col, F& cost, Compare& comp, Column col) {
+    int best = col(p);
+    if (best == end_col) return best;
+    // 数値を値で返す場合は最良値を保持し、同じ要素の再評価を避ける。
+    using Value = decltype(cost(i, best));
+    if constexpr (std::is_arithmetic_v<Value>) {
+        auto val = cost(i, best);
+        while (col(p) < end_col) {
+            int j = col(++p);
+            auto v = cost(i, j);
+            if (comp(Value(v), Value(val))) best = j, val = v;
+        }
+    } else {
+        while (col(p) < end_col) {
+            int j = col(++p);
+            if (comp(cost(i, j), cost(i, best))) best = j;
+        }
+    }
+    return best;
+}
+} // namespace monotone_minima_detail
 
 // cost(row, col) の各行の最左最小列を返す。最大化は第4引数に std::greater<>{}。
 // h,w >= 0。w == 0 では全要素 -1。どちらも行の評価順は保証しない。
@@ -19,11 +44,13 @@ std::vector<int> monotone_minima(int h, int w, F&& cost, Compare comp = {}) {
     // 行 [l,r) の最適列は [a,b) にある。
     auto dfs = [&](auto&& self, int l, int r, int a, int b) -> void {
         if (l == r) return;
-        int m = l + (r - l) / 2;
-        int p = a;
-        for (int j = a + 1; j < b; ++j) {
-            if (comp(cost(m, j), cost(m, p))) p = j;
+        if (b - a == 1) {
+            std::fill(opt.begin() + l, opt.begin() + r, a);
+            return;
         }
+        int m = l + (r - l) / 2;
+        int pos = a;
+        int p = monotone_minima_detail::scan(m, pos, b - 1, cost, comp, [](int j) { return j; });
         opt[m] = p;
         self(self, l, m, a, p + 1);
         self(self, m + 1, r, p, b);
@@ -39,43 +66,46 @@ std::vector<int> smawk(int h, int w, F&& cost, Compare comp = {}) {
     std::vector<int> opt(h, -1);
     if (h == 0 || w == 0) return opt;
 
-    using Indices = std::vector<int>;
-    auto dfs = [&](auto&& self, const Indices& rows, const Indices& cols) -> void {
-        // Reduce: st[k] が最適になり得るのは rows[k] 以降。
-        Indices st;
-        st.reserve(std::min(rows.size(), cols.size()));
-        for (int j : cols) {
-            while (!st.empty()) {
-                int i = rows[st.size() - 1];
-                if (!comp(cost(i, j), cost(i, st.back()))) break;
-                st.pop_back();
+    // 各段の行は step-1, 2*step-1, ...。初期の列番号も暗黙に扱う。
+    auto dfs = [&](auto&& self, int step, const int* cols, int len) -> void {
+        int rows = h / step;
+        std::vector<int> st;
+        // 行数以下なら列を削らず再利用しても、各段の走査は線形で済む。
+        if (len > rows) {
+            st.resize(rows);
+            int top = 0;
+            for (int j = 0; j < len; ++j) {
+                int col = cols ? cols[j] : j;
+                while (top) {
+                    int i = top * step - 1;
+                    if (!comp(cost(i, col), cost(i, st[top - 1]))) break;
+                    --top;
+                }
+                if (top < rows) st[top++] = col;
             }
-            if (st.size() < rows.size()) st.push_back(j);
+            cols = st.data();
+            len = top;
+        }
+        if (len == 1) {
+            int col = cols ? cols[0] : 0;
+            for (int k = 0; k < rows; ++k) opt[(k + 1) * step - 1] = col;
+            return;
         }
 
-        // 現在の行リストの 1,3,5,... 番目を解く（0-indexed）。
-        Indices odd;
-        odd.reserve(rows.size() / 2);
-        for (std::size_t k = 1; k < rows.size(); k += 2) odd.push_back(rows[k]);
-        if (!odd.empty()) self(self, odd, st);
+        self(self, step * 2, cols, len);
 
-        // 残りは前後の確定列の間だけ走査する。両端も候補に含む。
-        std::size_t p = 0;
-        for (std::size_t k = 0; k < rows.size(); k += 2) {
-            int i = rows[k];
-            int end_col = k + 1 < rows.size() ? opt[rows[k + 1]] : st.back();
-            int best = st[p];
-            while (st[p] != end_col) {
-                ++p;
-                if (comp(cost(i, st[p]), cost(i, best))) best = st[p];
+        // 残りの行は前後の最適列の間だけ走査する。
+        auto scan = [&](auto col) {
+            int p = 0;
+            for (int k = 0; k < rows - rows / 2; ++k) {
+                int i = (2 * k + 1) * step - 1;
+                int end_col = k < rows / 2 ? opt[i + step] : col(len - 1);
+                opt[i] = monotone_minima_detail::scan(i, p, end_col, cost, comp, col);
             }
-            opt[i] = best;
-        }
+        };
+        if (cols) scan([&](int p) { return cols[p]; });
+        else scan([](int p) { return p; });
     };
-
-    Indices rows(h), cols(w);
-    std::iota(rows.begin(), rows.end(), 0);
-    std::iota(cols.begin(), cols.end(), 0);
-    dfs(dfs, rows, cols);
+    dfs(dfs, 1, nullptr, w);
     return opt;
 }

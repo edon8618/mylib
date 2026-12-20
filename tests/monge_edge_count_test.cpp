@@ -109,5 +109,16 @@ int main() {
     auto exact = monge_shortest_path_exact<Wide>(9, 5, large);
     assert(exact.first == Wide(4) * numeric_limits<ll>::min() + numeric_limits<ll>::max());
     assert((exact.second == vector<int>{0, 1, 3, 5, 7, 8}));
+    // 128 bit の辺コスト、補間で辺数が飛ぶ場合、端に近い k を検査。
+    for (int k : {1, 2, 3, 17, 63, 64}) {
+        auto wide = [](int l, int r) { return Wide(r - l) * (r - l) << 90; };
+        int d = 64 / k, extra = 64 % k;
+        Wide want = (Wide(k - extra) * d * d + Wide(extra) * (d + 1) * (d + 1)) << 90;
+        assert(monge_shortest_path_exact<Wide>(65, k, wide).first == want);
+        assert(monge_shortest_path_at_most<Wide>(65, k, wide).first == want);
+        auto sq = [](int l, int r) { return (r - l) * (r - l); };
+        auto result = monge_shortest_path_exact(65, k, sq);
+        assert(result.first == (want >> 90) && int(result.second.size()) == k + 1);
+    }
     cout << "monge_edge_count PASS\n";
 }

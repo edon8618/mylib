@@ -17,7 +17,8 @@
 template<class Cost, class Compare = std::less<>>
 class LARSCH {
     struct Level {
-        std::vector<int> cols; // 元の列番号。親の Reduce のスタックを兼ねる。
+        std::vector<int> cols; // 親の Reduce のスタックを兼ねる。
+        int size = 0;
         int best = 0;          // 直前の行の最適列の、cols 内の位置
         int upper = 0;         // 次の行の暫定解の、cols 内の位置
     };
@@ -28,66 +29,73 @@ class LARSCH {
 
     // 深さ d の r 行目 (1-indexed) の遷移先は頂点 r * 2^d。
     // 値が同じなら左の列を残す。返り値は元の列番号。
+    // 最上段の列番号は 0,1,... なので配列を持たない。
+    template<bool Root>
     int solve(int d, int r) {
         auto& cur = levels[d];
-        const auto& cols = cur.cols;
+        auto col = [&](int i) {
+            if constexpr (Root) return i;
+            else return cur.cols[i];
+        };
         int step = 1 << d;
-        int h = rows / step;
+        int h = rows >> d;
         int to = r * step;
 
         if (r % 2 == 0) {
             // 前回は末尾の列だけ使えなかった。暫定解と新しい列を比較する。
             int p = cur.upper;
-            if (comp(cost(cols[r - 1], to), cost(cols[p], to))) p = r - 1;
+            if (comp(cost(col(r - 1), to), cost(col(p), to))) p = r - 1;
             cur.best = p;
-            return cols[p];
+            return col(p);
         }
 
-        int bound = cols[r - 1]; // 対になる次の行がなければ右端まで調べる。
+        int bound = col(r - 1); // 対になる次の行がなければ右端まで調べる。
         if (r < h) {
-            auto& st = levels[d + 1].cols;
+            auto& child = levels[d + 1];
+            auto& st = child.cols;
+            int len = child.size;
             int fixed = r / 2;
             // 子の確定済みの先頭 fixed 列を残し、新たに使える列だけ追加する。
             auto push = [&](int j) {
-                while (int(st.size()) > fixed) {
-                    int next_to = 2 * step * int(st.size());
-                    if (!comp(cost(j, next_to), cost(st.back(), next_to))) break;
-                    st.pop_back();
+                while (len > fixed) {
+                    int next_to = 2 * step * len;
+                    if (!comp(cost(j, next_to), cost(st[len - 1], next_to))) break;
+                    --len;
                 }
-                if (int(st.size()) < h / 2) st.push_back(j);
+                if (len < h / 2) st[len++] = j;
             };
-            if (r > 1) push(cols[r - 2]);
-            push(cols[r - 1]);
-            bound = solve(d + 1, fixed + 1);
+            if (r > 1) push(col(r - 2));
+            push(col(r - 1));
+            child.size = len;
+            bound = solve<false>(d + 1, fixed + 1);
         }
 
         // 前の行の最適列から、次の行の暫定解までを両端込みで走査する。
-        int p = cur.best;
-        while (cols[p] < bound) {
+        int best = cur.best, p = best;
+        while (col(p) < bound) {
             assert(p + 1 < r);
             ++p;
-            if (comp(cost(cols[p], to), cost(cols[cur.best], to))) cur.best = p;
+            if (comp(cost(col(p), to), cost(col(best), to))) best = p;
         }
-        assert(cols[p] == bound);
+        assert(col(p) == bound);
         cur.upper = p;
-        return cols[cur.best];
+        cur.best = best;
+        return col(best);
     }
 
 public:
     LARSCH(int n, Cost cost, Compare comp = {})
         : rows(n > 0 ? n - 1 : 0), cost(std::move(cost)), comp(std::move(comp)) {
         assert(n >= 0);
-        for (int h = rows; h > 0; h /= 2) levels.emplace_back().cols.reserve(h);
-        if (rows > 0) {
-            auto& cols = levels[0].cols;
-            cols.resize(rows);
-            std::iota(cols.begin(), cols.end(), 0);
+        for (int h = rows; h > 0; h /= 2) {
+            auto& level = levels.emplace_back();
+            if (h != rows) level.cols.resize(h);
         }
     }
 
     int get_argmin() {
         assert(done < rows);
-        return solve(0, ++done);
+        return solve<true>(0, ++done);
     }
 };
 
@@ -119,7 +127,9 @@ std::pair<T, std::vector<int>> solve(int n, int k, W& w, bool at_most) {
     using Wide = __int128_t;
     using Path = std::vector<int>;
     using Result = std::pair<T, Path>;
-    static_assert(std::numeric_limits<std::decay_t<decltype(w(0, 1))>>::is_integer,
+    using Edge = std::decay_t<decltype(w(0, 1))>;
+    constexpr bool interpolate = std::numeric_limits<Edge>::digits <= 64;
+    static_assert(std::numeric_limits<Edge>::is_integer,
                   "Monge edge costs must be integers");
     static_assert(std::numeric_limits<T>::is_integer && std::numeric_limits<T>::is_signed,
                   "The result type must be a signed integer");
@@ -137,13 +147,42 @@ std::pair<T, std::vector<int>> solve(int n, int k, W& w, bool at_most) {
         assert(std::numeric_limits<T>::lowest() <= value && value <= std::numeric_limits<T>::max());
         return {T(value), std::move(path)};
     };
-    if (k == 1) return finish({0, last});
+    if (k == 1 || last == 1) return finish({0, last});
+
+    if (k == 2 && interpolate) {
+        int best = 1;
+        Wide val = cost(0, 1) + cost(1, last);
+        for (int j = 2; j < last; ++j) {
+            Wide v = cost(0, j) + cost(j, last);
+            if (v < val) best = j, val = v;
+        }
+        if (at_most && cost(0, last) <= val) return finish({0, last});
+        return finish({0, best, last});
+    }
+
+    Path q;
+    if (!at_most) {
+        q.resize(n);
+        std::iota(q.begin(), q.end(), 0);
+        if (k == last) return finish(std::move(q));
+    }
 
     // 左端の最適遷移元は単調。従って同値なら最少辺数の経路が得られる。
+    // 探索中は配列を再利用する。64 bit 以下の辺なら共通の罰金は遷移確定後に足せる。
+    std::vector<Wide> dp(n);
+    std::vector<int> pre(n, -1);
     auto run = [&](Wide penalty) {
-        auto pre = monge_shortest_path<Wide>(n, [&](int l, int r) {
-            return cost(l, r) + penalty;
-        }).second;
+        auto eval = [&](int l, int r) {
+            if constexpr (interpolate) return dp[l] + cost(l, r);
+            else return dp[l] + (cost(l, r) + penalty);
+        };
+        LARSCH solver(n, eval);
+        for (int r = 1; r < n; ++r) {
+            int l = solver.get_argmin();
+            pre[r] = l;
+            dp[r] = eval(l, r);
+            if constexpr (interpolate) dp[r] += penalty;
+        }
         Path path;
         for (int v = last; v != -1; v = pre[v]) path.push_back(v);
         std::reverse(path.begin(), path.end());
@@ -151,38 +190,57 @@ std::pair<T, std::vector<int>> solve(int n, int k, W& w, bool at_most) {
     };
 
     // q は k 辺より長い側、p は短い側。f(t) はちょうど t 辺の最小コスト。
-    Path q;
-    Wide lo = 0;
+    Wide lo = 0, q_cost = 0;
     if (at_most) {
         q = run(0);
+        q_cost = dp.back();
         if (q.size() - 1 <= std::size_t(k)) return finish(std::move(q));
-    } else {
-        q.resize(n);
-        std::iota(q.begin(), q.end(), 0);
-        if (k == last) return finish(std::move(q));
     }
 
     // 1 区間を 2 分したときの節約額。端の差分から探索範囲を決める。
-    auto saving = [&](int l, int m, int r) {
-        return cost(l, r) - cost(l, m) - cost(m, r);
-    };
-    Wide hi = saving(0, 1, last); // f(1) - f(2)
-    if (!at_most) lo = saving(0, 1, 2) - 1; // f(n-2) - f(n-1) - 1
-    for (int j = 2; j < last; ++j) {
-        hi = std::max(hi, saving(0, j, last));
-        if (!at_most) lo = std::min(lo, saving(j - 1, j, j + 1) - 1);
+    Wide p_cost = cost(0, last);
+    Wide hi = p_cost - cost(0, 1) - cost(1, last);
+    for (int j = 2; j < last; ++j)
+        hi = std::max(hi, p_cost - cost(0, j) - cost(j, last));
+    if (!at_most) {
+        Wide prev = cost(0, 1);
+        q_cost = prev;
+        for (int j = 1; j < last; ++j) {
+            Wide next = cost(j, j + 1);
+            Wide delta = cost(j - 1, j + 1) - prev - next - 1;
+            if (j == 1 || delta < lo) lo = delta;
+            if constexpr (interpolate) q_cost += next;
+            prev = next;
+        }
     }
     Path p{0, last};
+    // 辺数が離れている間は p, q の罰金付きコストの交点を試す。
+    // 近づいたら辺数を線形補間する。試行回数を制限し、以降は二分探索。
+    // 64 bit を超える辺は補間の積・差が Wide に収まるとは限らない。
+    int trials = 0;
     while (hi - lo > 1) {
         Wide mid = lo + (hi - lo) / 2;
+        if (interpolate && ++trials <= 16) {
+            Wide span = q.size() - p.size();
+            if (span < Wide(p.size())) {
+                mid = lo + (hi - lo) * (Wide(q.size()) - 1 - k) / span;
+            } else {
+                mid = (p_cost - q_cost) / span;
+            }
+            mid = std::clamp(mid, lo + 1, hi - 1);
+        }
         Path path = run(mid);
         int edges = int(path.size() - 1);
         if (edges == k) return finish(std::move(path));
+        Wide value = 0;
+        if constexpr (interpolate) value = dp.back() - mid * edges;
         if (edges > k) {
             lo = mid;
+            q_cost = value;
             q = std::move(path);
         } else {
             hi = mid;
+            p_cost = value;
             p = std::move(path);
         }
     }

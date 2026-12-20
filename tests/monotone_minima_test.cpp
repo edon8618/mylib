@@ -48,6 +48,27 @@ int main() {
         }
     }
 
+    // 参照を返す場合と、比較対象をコピーできない場合。
+    struct Item {
+        int x;
+        Item() = default;
+        Item(const Item&) = delete;
+    };
+    Item a[4];
+    for (int i = 0; i < 4; ++i) a[i].x = (i - 2) * (i - 2);
+    auto ref = [&](int, int j) -> const Item& { return a[j]; };
+    auto cmp = [](const Item& x, const Item& y) { return x.x < y.x; };
+    for (int h : {1, 3, 4, 8, 17, 1000}) {
+        assert(monotone_minima(h, 4, ref, cmp) == vector<int>(h, 2));
+        assert(smawk(h, 4, ref, cmp) == vector<int>(h, 2));
+    }
+
+    // 横長の行列では、数値の最良値を何度も計算しない。
+    int calls = 0;
+    auto single = [&](int, int j) { ++calls; return j; };
+    assert(monotone_minima(1, 10000, single)[0] == 0);
+    assert(calls <= 10000);
+
     mt19937 rng(3896);
     for (int it = 0; it < 1000; ++it) {
         int h = 1 + rng() % 100, w = 1 + rng() % 100;
