@@ -6,19 +6,19 @@
 using namespace std;
 using ll = long long;
 
-// cost(i,j) は将来の行を読んでもよいが、列 j は確定済みでなければならない。
+// 遷移先は先読みできるが、遷移元は確定済みの頂点に限る。
 template<class F, class Compare>
 void check(int n, F value, Compare comp) {
-    int now = 0;
-    auto cost = [&](int i, int j) {
-        assert(0 <= j && j <= now && now <= i && i < n);
-        return value(i, j);
+    int now = 1;
+    auto cost = [&](int from, int to) {
+        assert(0 <= from && from < now && now <= to && to <= n);
+        return value(from, to);
     };
     LARSCH solver(n, cost, comp);
-    for (; now < n; ++now) {
+    for (; now <= n; ++now) {
         int best = 0;
-        for (int j = 1; j <= now; ++j) {
-            if (comp(value(now, j), value(now, best))) best = j;
+        for (int j = 1; j < now; ++j) {
+            if (comp(value(j, now), value(best, now))) best = j;
         }
         assert(solver.get_argmin() == best);
     }
@@ -42,11 +42,34 @@ void exhaustive(int n, int base, Compare comp) {
                 if (comp(a[i - 1][r], a[i - 1][l]) && !comp(a[i][r], a[i][l])) ok = false;
             }
         }
-        if (ok) check(n, [&](int i, int j) { return a[i][j]; }, comp);
+        if (ok) check(n, [&](int from, int to) { return a[to - 1][from]; }, comp);
+    }
+}
+
+// 両 API が同じ頂点番号で同じ距離・遷移元を返すことを確認する。
+void check_frog(const vector<ll>& x, ll c, const vector<ll>& want, const vector<int>& parent) {
+    int n = int(x.size()) - 1;
+    auto w = [&](ll from, ll to) {
+        ll d = x[to] - x[from];
+        return d * d + c;
+    };
+    auto [dist, pre] = monge_shortest_path(n, w);
+    assert(dist == want && pre == parent);
+    vector<ll> dp(n + 1);
+    auto cost = [&](ll from, ll to) {
+        return dp[from] + c + (x[to] - x[from]) * (x[to] - x[from]);
+    };
+    LARSCH solver(n, cost);
+    for (ll to = 1; to <= n; ++to) {
+        ll from = solver.get_argmin();
+        dp[to] = cost(from, to);
+        assert(from == pre[to] && dp[to] == dist[to]);
     }
 }
 
 int main() {
+    check_frog({0, 1, 2, 3, 4, 5}, 5, {0, 6, 9, 14, 18, 23}, {-1, 0, 0, 0, 2, 2});
+    check_frog({0, 2, 5, 6, 10}, 4, {0, 8, 21, 26, 46}, {-1, 0, 1, 2, 3});
     exhaustive(4, 3, less<>{});
     exhaustive(5, 2, less<>{});
     exhaustive(4, 3, greater<>{});
@@ -76,23 +99,23 @@ int main() {
             }
         }
         assert(dp == want && pre == parent);
-        check(n, [&](int i, int j) { return want[j] + w(j, i + 1); }, less<>{});
+        check(n, [&](int from, int to) { return want[from] + w(from, to); }, less<>{});
     }
 
     for (int n : {0, 1, 2, 3, 7, 8, 9, 31, 32, 33, 200000}) {
         for (int mode = 0; mode < 3; ++mode) {
-            int now = 0;
+            int now = 1;
             ll calls = 0;
-            auto cost = [&](int i, int j) {
-                assert(0 <= j && j <= now && now <= i && i < n);
+            auto cost = [&](int from, int to) {
+                assert(0 <= from && from < now && now <= to && to <= n);
                 ++calls;
-                ll d = j - (mode == 1 ? i : i / 3);
+                ll d = from - (mode == 1 ? to - 1 : (to - 1) / 3);
                 return mode == 0 ? 0LL : d * d;
             };
             LARSCH solver(n, cost);
-            for (; now < n; ++now) {
-                int j = solver.get_argmin();
-                assert(j == (mode == 0 ? 0 : mode == 1 ? now : now / 3));
+            for (; now <= n; ++now) {
+                int from = solver.get_argmin();
+                assert(from == (mode == 0 ? 0 : mode == 1 ? now - 1 : (now - 1) / 3));
             }
             assert(calls <= 20LL * n);
         }

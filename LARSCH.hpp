@@ -7,8 +7,9 @@
 #include <utility>
 #include <vector>
 
-// 下三角の完全単調行列。i 回目 (0-indexed) に列 i が使用可能になる。
-// get_argmin() は cost(i,0..i) の最左最小列を返す。n 回で合計 O(n)。
+// 頂点 0..n の完全単調な遷移。cost(from, to) には dp[from] を含める。
+// to 回目 (1..n) の get_argmin() は 0 <= from < to の最適な from を返す。
+// 先の遷移先を評価することがあるが、遷移元は確定済みの頂点に限る。合計 O(n)。
 template<class Cost, class Compare = std::less<>>
 class LARSCH {
     struct Level {
@@ -21,19 +22,19 @@ class LARSCH {
     Compare comp;
     std::vector<Level> levels;
 
-    // 深さ d の r 行目 (1-indexed) は、元の行番号 r * 2^d - 1 に対応。
+    // 深さ d の r 行目 (1-indexed) の遷移先は頂点 r * 2^d。
     // 値が同じなら左の列を残す。返り値は元の列番号。
     int solve(int d, int r) {
         auto& cur = levels[d];
         const auto& cols = cur.cols;
         int step = 1 << d;
         int h = n / step;
-        int row = r * step - 1;
+        int to = r * step;
 
         if (r % 2 == 0) {
             // 前回は末尾の列だけ使えなかった。暫定解と新しい列を比較する。
             int p = cur.upper;
-            if (comp(cost(row, cols[r - 1]), cost(row, cols[p]))) p = r - 1;
+            if (comp(cost(cols[r - 1], to), cost(cols[p], to))) p = r - 1;
             cur.best = p;
             return cols[p];
         }
@@ -45,8 +46,8 @@ class LARSCH {
             // 子の確定済みの先頭 fixed 列を残し、新たに使える列だけ追加する。
             auto push = [&](int j) {
                 while (int(st.size()) > fixed) {
-                    int i = 2 * step * int(st.size()) - 1;
-                    if (!comp(cost(i, j), cost(i, st.back()))) break;
+                    int next_to = 2 * step * int(st.size());
+                    if (!comp(cost(j, next_to), cost(st.back(), next_to))) break;
                     st.pop_back();
                 }
                 if (int(st.size()) < h / 2) st.push_back(j);
@@ -61,7 +62,7 @@ class LARSCH {
         while (cols[p] < bound) {
             assert(p + 1 < r);
             ++p;
-            if (comp(cost(row, cols[p]), cost(row, cols[cur.best]))) cur.best = p;
+            if (comp(cost(cols[p], to), cost(cols[cur.best], to))) cur.best = p;
         }
         assert(cols[p] == bound);
         cur.upper = p;
@@ -86,21 +87,21 @@ public:
     }
 };
 
-// 頂点 0..n、辺 l -> r (l < r) のコスト w(l,r) が Monge。
+// 頂点 0..n、辺コスト w(from, to) が Monge。dp[from] は内部で加算する。
 // {最短距離, 最小の直前頂点} を返す。dp[0] = 0, pre[0] = -1。
 template<class T = long long, class W>
 std::pair<std::vector<T>, std::vector<int>> monge_shortest_path(int n, W&& w) {
     assert(n >= 0);
     std::vector<T> dp(std::size_t(n) + 1);
     std::vector<int> pre(std::size_t(n) + 1, -1);
-    auto cost = [&](int i, int j) -> T {
-        return dp[j] + T(w(j, i + 1));
+    auto cost = [&](int from, int to) -> T {
+        return dp[from] + T(w(from, to));
     };
     LARSCH solver(n, cost);
-    for (int i = 0; i < n; ++i) {
-        int j = solver.get_argmin();
-        pre[i + 1] = j;
-        dp[i + 1] = cost(i, j);
+    for (int to = 1; to <= n; ++to) {
+        int from = solver.get_argmin();
+        pre[to] = from;
+        dp[to] = cost(from, to);
     }
     return {std::move(dp), std::move(pre)};
 }
