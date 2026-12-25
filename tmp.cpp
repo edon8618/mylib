@@ -43,6 +43,7 @@ inline bool chmin(T &a, const U &b) {
     return false;
 }
 
+#define popcount(x) __builtin_popcountll(x)
 
 // #define ll int
 // #define ll int128_t
