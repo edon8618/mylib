@@ -77,7 +77,74 @@ void check_lifetime(){
     assert(token.use_count()==1);
 }
 
+template<class Map>
+void check_storage(){
+    for(int n:{0,1,2,5,49})for(int k:{0,1,2,5,49}){
+        Map a(0,CountingHash{7}), b(0,CountingHash{13});
+        for(int i=0;i<n;++i)a[i*128]=i;
+        for(int i=0;i<k;++i)b[i*128]=-i-1;
+        auto check=[](const Map& m,int count,int sign,int salt){
+            assert(m.hash_function().salt==salt);
+            assert(m.size()==static_cast<std::size_t>(count));
+            int seen=0;
+            for(const auto& [x,y]:m){
+                assert(x%128==0 && x/128<count);
+                assert(y==(sign==1?x/128:-x/128-1));
+                ++seen;
+            }
+            assert(seen==count);
+            for(int i=0;i<count;++i)assert(m.at(i*128)==(sign==1?i:-i-1));
+        };
+        swap(a,b);
+        check(a,k,-1,13);
+        check(b,n,1,7);
+        Map copy(a);
+        Map moved(std::move(b));
+        a.reset();
+        check(copy,k,-1,13);
+        check(moved,n,1,7);
+        b=copy;
+        a=std::move(moved);
+        check(a,n,1,7);
+        check(b,k,-1,13);
+        b.swap(b);
+        check(b,k,-1,13);
+    }
+    Map m;
+    m[1]=42;
+    m.try_emplace(2,m.at(1)); // The argument may refer to inline storage.
+    assert(m.at(1)==42 && m.at(2)==42);
+    m.reset();
+    m[3]=4;
+    m.erase(m.begin());
+    assert(m.empty() && !m.contains(3));
+    m[5]=6;
+    m.reserve(4096);
+    assert(m.begin()->second==6);
+    m.clear();
+    assert(m.begin()==m.end());
+}
+
+struct alignas(64) Wide {
+    int x;
+};
+
+void check_alignment(){
+    FastHashMap<int,Wide> m;
+    for(int i=0;i<1000;++i)m[i].x=i;
+    for(const auto& [k,v]:m){
+        assert(reinterpret_cast<std::uintptr_t>(&v)%alignof(Wide)==0);
+        assert(v.x==k);
+    }
+    m.reset();
+}
+
 int main(){
+    check_storage<FastHashMap<int,int,CountingHash>>();
+    check_storage<FastHashMapCompact<int,int,CountingHash>>();
+    check_storage<FastHashMapDistance<int,int,CountingHash>>();
+    check_storage<FastDirectHashMap<int,int,CountingHash,false,75,false,true>>();
+    check_alignment();
     check_get<FastHashMap<int,int,CountingHash>>();
     check_get<FastHashMapDistance<int,int,CountingHash>>();
     check_get<FastHashMapCompact<int,int,CountingHash>>();

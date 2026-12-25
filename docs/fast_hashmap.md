@@ -63,7 +63,7 @@ int main(){
 | `mp.size()`, `mp.empty()` | 要素数 `size_t`、空判定 `bool` | $$O(1)$$ |
 | `mp.clear()` | 全削除して容量を維持 | $$O(M)$$、空なら $$O(1)$$ |
 | `mp.reset()` | 全削除してバケット領域も解放。ハッシュ関数の設定は維持 | 最悪 $$O(M)$$。要素の破棄が自明ならバケット走査なし |
-| `mp.reserve(k)` | k 要素分以上の容量を確保。縮小しない | 拡張時は期待 $O(M+k)$、不要なら $O(\log(\max(n,k)+2))$ |
+| `mp.reserve(k)` | k 要素分以上の容量を確保。縮小しない | 拡張時は期待 $O(M+k)$、不要なら $O(1)$ |
 | `mp.swap(other)`, `swap(mp,other)` | 内容とハッシュ関数を交換 | $$O(1)$$ |
 | `mp.hash_function()` | 使用中のハッシュ関数のコピーを返す | $$O(1)$$ |
 
@@ -75,7 +75,9 @@ int main(){
 
 同じ規模で繰り返し使う場合は `clear()`、次に使う要素数が大幅に減る場合は `reset()` が適しています。大きな表を一度作ると、その後は 1 要素しかなくても `clear()` や全走査のたびに $M$ バケットを処理します。`reserve(0)` では縮小できません。
 
-`reset()` の直後は未確保の空の状態です。再び挿入すると必要に応じて領域を確保します。`pair<const Key,T>` が自明に破棄できる型（例：キーと値がともに `long long`）なら、`reset()` とマップの破棄では各要素の破棄処理と管理配列の初期化を省きます。それ以外の型では生存中の要素を破棄するため全バケットを走査します。
+`pair<const Key,T>` が 16 バイト以下でコピー構築と破棄がともに自明な場合、先に 2 要素以上を `reserve` しなければ、最初の 1 要素をマップ本体に保持します。異なるキーが 2 個になると動的にバケットを確保します。削除で 1 要素に戻っても自動では縮小しません。
+
+`reset()` の直後は動的に確保したバケットがない空の状態です。再び挿入すると必要に応じて領域を確保します。`pair<const Key,T>` が自明に破棄できる型（例：キーと値がともに `long long`）なら、`reset()` とマップの破棄では各要素の破棄処理と管理配列の初期化を省きます。それ以外の型では生存中の要素を破棄するため全バケットを走査します。
 
 ## テンプレート引数・キーの型
 
@@ -109,10 +111,10 @@ for(auto k:del) mp.erase(k);
 
 ## その他の実装
 
-通常は `FastHashMap<Key,T,Hash>` を使用します。比較・調整用途として、同じ操作を持つ `FastHashMapDistance<Key,T,Hash>`、`FastHashMapCompact<Key,T,Hash>` と、基底の `FastDirectHashMap<Key,T,Hash=HashMapDefaultHash<Key>,Distance=true,Load=50,Compact=false,Group=false>` も利用できます。`Distance` は探索距離を保持するか、`Compact` は距離を 1 バイトに圧縮するか、`Group` は `Distance=false` かつ SSE2 対応環境でまとめて探索するかを指定します。`Load` は最大使用率の百分率（1〜99）です。`FastHashMap` は fingerprint 方式、使用率 50% です。
+通常は `FastHashMap<Key,T,Hash>` を使用します。比較・調整用途として、同じ操作を持つ `FastHashMapDistance<Key,T,Hash>`、`FastHashMapCompact<Key,T,Hash>` と、基底の `FastDirectHashMap<Key,T,Hash=HashMapDefaultHash<Key>,Distance=true,Load=50,Compact=false,Group=false>` も利用できます。`Distance` は探索距離を保持するか、`Compact` は距離を 1 バイトに圧縮するか、`Group` は `Distance=false` かつ SSE2 対応環境でまとめて探索するかを指定します。`Load` は動的に確保した表の最大使用率の百分率（1〜99）です。`FastHashMap` は fingerprint 方式、使用率 50% です。
 
 ## 計算量・依存関係
 
 衝突が集中すると検索・削除は最悪 $O(M)$、新しいバケット数を $M'$ とすると、全要素の再配置は最悪 $O(M+M'+n^2)$ になります。挿入の期待償却定数時間は通常の倍増による拡張を前提とし、明示的な `reserve` は別途計上します。全走査は $O(M)$ であり、削除後も容量を保持するため要素数だけには比例しません。保持領域は $O(M)$、再構築時は旧配列と新配列の両方を一時的に保持します。型自身が確保する領域は別途必要です。
 
-標準ライブラリのみで動作します（任意の SIMD 探索は SSE2 を使用）。GNU C++17 以降を使用してください。`contains` も C++17 から使用できます。標準コンテナと同等の例外安全性・参照安定性は提供しません。
+標準ライブラリのみで動作します（SSE2 対応環境では再配置と任意の SIMD 探索で SSE2 を使用）。GNU C++17 以降を使用してください。`contains` も C++17 から使用できます。標準コンテナと同等の例外安全性・参照安定性は提供しません。
