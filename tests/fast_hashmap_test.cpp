@@ -1,6 +1,7 @@
 #include "../fast_hashmap.hpp"
 #include <cassert>
 #include <memory>
+#include <type_traits>
 
 struct CountingHash {
     int salt = 0;
@@ -10,6 +11,24 @@ struct CountingHash {
         return static_cast<std::size_t>(x + salt);
     }
 };
+
+template<class Map>
+void check_get(){
+    Map m;
+    const Map& cm=m;
+    static_assert(std::is_same_v<decltype(cm.get(1,-1)),int>);
+    assert(cm.get(1)==0 && cm.get(1,-1)==-1 && m.empty());
+    m[1]=0;
+    m[9]=42;
+    assert(cm.get(1,-1)==0 && cm.get(9)==42);
+    assert(cm.get(17,7)==7 && m.size()==2);
+    m.erase(1);
+    assert(cm.get(1,-1)==-1 && cm.get(9,-1)==42);
+    m.clear();
+    assert(cm.get(9,-1)==-1 && m.empty());
+    m.reset();
+    assert(cm.get(9)==0 && m.empty());
+}
 
 template<class Map>
 void check_capacity(){
@@ -59,6 +78,18 @@ void check_lifetime(){
 }
 
 int main(){
+    check_get<FastHashMap<int,int,CountingHash>>();
+    check_get<FastHashMapDistance<int,int,CountingHash>>();
+    check_get<FastHashMapCompact<int,int,CountingHash>>();
+    struct Value {
+        int x;
+        explicit Value(int x):x(x){}
+    };
+    FastHashMap<int,Value> m;
+    m.try_emplace(1,42);
+    auto v=m.get(1,Value(-1));
+    m.reset();
+    assert(v.x==42 && m.get(1,Value(-1)).x==-1);
     check_capacity<FastHashMap<int,int,CountingHash>>();
     check_capacity<FastHashMapDistance<int,int,CountingHash>>();
     check_capacity<FastHashMapCompact<int,int,CountingHash>>();

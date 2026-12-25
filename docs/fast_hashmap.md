@@ -18,7 +18,9 @@ int main(){
     assert(mp.at(42)==1 && mp.contains(7));
     mp.erase(7);
     for(auto& [k,v]:mp) ++v;
-    assert(mp.at(42)==2);
+    assert(mp.get(42,-1)==2);
+    assert(mp.get(9)==0 && mp.get(9,-1)==-1);
+    assert(mp.size()==1);  // 9 は挿入されない
     mp.clear();  // 容量を維持
     assert(mp.empty());
     ++mp[7];
@@ -43,6 +45,7 @@ int main(){
 | ムーブ代入 | マップを移動する | 旧領域の破棄に依存 |
 | 初期化リスト代入 | 内容を指定の要素に置き換える | 期待 $$O(M+k)$$ |
 | `mp[key]` | 値への `T&`。未登録なら値初期化して挿入 | 期待償却 $$O(1)$$ |
+| `mp.get(key)`, `mp.get(key,fallback)` | 挿入せずに値を `T` で返す。未登録ならそれぞれ `T{}`、`fallback` | 期待 $$O(1)$$ |
 | `mp.at(key)` | 値への参照。未登録なら `out_of_range` | 期待 $$O(1)$$ |
 | `mp.find(key)` | 要素のイテレータ。未登録なら `end()` | 期待 $$O(1)$$ |
 | `mp.contains(key)` | 登録済みなら `true` | 期待 $$O(1)$$ |
@@ -64,7 +67,9 @@ int main(){
 | `mp.swap(other)`, `swap(mp,other)` | 内容とハッシュ関数を交換 | $$O(1)$$ |
 | `mp.hash_function()` | 使用中のハッシュ関数のコピーを返す | $$O(1)$$ |
 
-単一要素の `insert`、`emplace`、`try_emplace`、`insert_or_assign` は `pair<iterator,bool>` を返します。`bool` は新規挿入されたかどうかを表します。`find`、`at`、`begin`、`end` は const オーバーロードがあります。`at` と `operator[]` は異なる動作をする点に注意してください。
+単一要素の `insert`、`emplace`、`try_emplace`、`insert_or_assign` は `pair<iterator,bool>` を返します。`bool` は新規挿入されたかどうかを表します。`find`、`at`、`begin`、`end` は const オーバーロードがあります。
+
+`get` は const なマップでも使えます。戻り値はコピーなので、`T` はコピー構築可能である必要があります。`get(key)` では `T{}` で初期化できることも必要です。大きな値のコピーを避けたい場合は `find` でイテレータを取得してください。
 
 ## 容量の使い分け
 

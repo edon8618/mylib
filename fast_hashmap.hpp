@@ -258,6 +258,8 @@ public:
     const_iterator find(const Key& k)const{return {this,probe(k,hash_(k)).index};}
     bool contains(const Key& k)const{return find(k)!=end();}
     size_t count(const Key& k)const{return contains(k);}
+    T get(const Key& k)const{auto i=find(k);return i==end()?T{}:i->second;}
+    T get(const Key& k,const T& fallback)const{auto i=find(k);return i==end()?fallback:i->second;}
     T& at(const Key& k){auto i=find(k);if(i==end())throw std::out_of_range("HashMap::at");return i->second;}
     const T& at(const Key& k)const{auto i=find(k);if(i==end())throw std::out_of_range("HashMap::at");return i->second;}
     template<class K,class... A> std::pair<iterator,bool> try_emplace_impl(K&& k,A&&... a){
