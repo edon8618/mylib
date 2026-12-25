@@ -110,16 +110,19 @@ private:
         Storage()=default;
         explicit Storage(size_t c):ctrl(c,0),slots(c){}
         Storage(const Storage&)=delete;
-        ~Storage(){clear();}
+        ~Storage(){destroy_values();}
         size_t capacity()const{return ctrl.size();}
         template<class... A> void put(size_t i,Ctrl t,A&&... a){
             ::new(static_cast<void*>(std::addressof(slots[i].value))) value_type(std::forward<A>(a)...);
             ctrl[i]=t;
         }
         void destroy(size_t i){slots[i].value.~value_type();ctrl[i]=0;}
-        void clear(){
+        void destroy_values(){
             if constexpr(!std::is_trivially_destructible_v<value_type>)
                 for(size_t i=0;i<capacity();++i)if(ctrl[i])slots[i].value.~value_type();
+        }
+        void clear(){
+            destroy_values();
             std::fill(ctrl.begin(),ctrl.end(),Ctrl(0));
         }
         void swap(Storage& x){ctrl.swap(x.ctrl);slots.swap(x.slots);}
@@ -297,7 +300,9 @@ public:
     }
     iterator erase(iterator it){return erase(const_iterator(it));}
 
-    void clear(){table_.clear();n_=0;}
+    // clear keeps the buckets; reset releases them but keeps the hasher.
+    void clear(){if(n_){table_.clear();n_=0;}}
+    void reset(){Storage old;table_.swap(old);n_=0;}
     void reserve(size_t n){size_t c=cap_for(std::max(n,n_));if(c>table_.capacity())rebuild(c);}
     void swap(FastDirectHashMap& x){using std::swap;swap(hash_,x.hash_);table_.swap(x.table_);swap(n_,x.n_);}
     friend void swap(FastDirectHashMap& a,FastDirectHashMap& b){a.swap(b);}
