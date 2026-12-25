@@ -129,6 +129,15 @@ void extremes() {
     T t(LLONG_MIN, LLONG_MAX);
     auto ok = [](U x) { return x <= (1ULL << 63); };
     assert(t.all_prod() == ULLONG_MAX);
+    std::mt19937_64 rng(8618);
+    for (int i = 0; i < 5000; ++i) {
+        ll p = ll(rng());
+        U cap = rng();
+        auto fits = [cap](U len) { return len <= cap; };
+        ll l = t.min_left(p, fits), r = t.max_right(p, fits);
+        assert(U(p) - U(l) == std::min(cap, U(p) - U(LLONG_MIN)));
+        assert(U(r) - U(p) == std::min(cap, U(LLONG_MAX) - U(p)));
+    }
     assert(t.max_right(LLONG_MIN, ok) == 0 && t.min_left(LLONG_MAX, ok) == -1);
     t.reserve(4);
     for (ll p : {LLONG_MIN, -1LL, 0LL, LLONG_MAX-1}) t.set(p, 0);
@@ -152,10 +161,81 @@ void extremes() {
     }
 }
 
+// Force every branch bit, including the sign bit, on a single descent.
+void deep_paths() {
+    Tree t(LLONG_MIN, LLONG_MAX);
+    vector<ll> keys{LLONG_MIN, 0};
+    for (int i = 0; i < 63; ++i) keys.push_back(1LL << i);
+    for (int round = 0; round < 4; ++round) {
+        for (ll p : keys) t.set(p, 1);
+        t.multiply(0, 2);
+        assert(t.get(0) == 3 && t.all_prod() == 67);
+        for (int i = 0; i < int(keys.size()); ++i) {
+            ll p = keys[i];
+            ll before = i + (i >= 2 ? 2 : 0);
+            ll after = 67 - before - (p == 0 ? 3 : 1);
+            assert(t.prod(LLONG_MIN, p) == before);
+            assert(t.max_right(LLONG_MIN, [=](ll x) { return x <= before; }) == p);
+            assert(t.min_left(LLONG_MAX, [=](ll x) { return x <= after; }) == p+1);
+        }
+        t.reset(0, 1);
+        assert(t.all_prod() == 64 && t.get(0) == 0);
+        t.reset(LLONG_MIN, LLONG_MAX);
+        std::reverse(keys.begin(), keys.end());
+        for (ll p : keys) t.set(p, 1);
+        std::reverse(keys.begin(), keys.end());
+        t.reset(-1, 1LL << 61);
+        assert(t.all_prod() == 3);
+        t.reset(LLONG_MIN, LLONG_MAX);
+    }
+}
+
+// Gaps on both sides of a branch must be folded in coordinate order.
+void sparse_text() {
+    Text t(-100, 101);
+    vector<string> a(201);
+    for (int i = -100; i <= 100; ++i) a[i+100] = letters(i,i+1);
+    for (int i : {-97, -47, -46, -3, 0, 9, 21, 22, 76, 97}) {
+        a[i+100] = i % 2 ? "ST" : "";
+        t.set(i, a[i+100]);
+    }
+    t.reset(-45, 9);
+    for (int i = -45; i < 9; ++i) a[i+100] = letters(i,i+1);
+    for (int l = -100; l <= 101; ++l) {
+        string want;
+        for (int r = l; r <= 101; ++r) {
+            assert(t.prod(l,r) == want);
+            if (r < 101) want += a[r+100];
+        }
+    }
+}
+
+// Every combination of trailing blocks appears at some non-power-of-two size.
+void dense_build() {
+    for (int n = 0; n <= 1025; ++n) {
+        vector<ll> a(n);
+        for (int i = 0; i < n; ++i) a[i] = i + 1;
+        Tree t(a);
+        auto sum = [](ll r) { return r * (r + 1) / 2; };
+        assert(t.all_prod() == sum(n));
+        for (int i = 0; i < n; ++i) {
+            assert(t.get(i) == i + 1);
+            assert(t.prod(i, n) == sum(n) - sum(i));
+        }
+        t.reset(n/4, n);
+        assert(t.all_prod() == sum(n/4));
+        for (int i = n - 1; i >= n/4; --i) t.set(i, i + 1);
+        assert(t.all_prod() == sum(n));
+    }
+}
+
 int main() {
     std::mt19937 rng(8618);
     sums(rng);
     noncommutative(rng);
     extremes();
+    dense_build();
+    deep_paths();
+    sparse_text();
     std::cout << "OK\n";
 }
