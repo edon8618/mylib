@@ -27,6 +27,7 @@
 | [高速ハッシュマップ](fast_hashmap.md) | 整数・複合型のキーに対応する高速な連想配列です。 |
 | [Binary Trie](binarytrie.md) | 整数の多重集合に対し、指定値との XOR を取った順で順位・個数を求めます。 |
 | [Implicit Treap](implicit_treap.md) | 挿入・削除できる列で、半開区間の集約、一括更新、反転を扱います。 |
+| [動的セグメント木](dynamic_segtree.md) | 64 bit 座標上で 1 点更新・区間積・二分探索・区間の初期化を行います。 |
 | [Segment Tree Beats](SegtreeBeats.md) | 区間加算、各要素の上限・下限による切り詰め、区間和を扱います。 |
 | [Wavelet Matrix と区間種類数](WaveletMatrix.md) | 静的配列で区間順位、値域の個数、前後の値、種類数を調べます。 |
 | [値付き区間の上書き](IntervalMap.md) | 半開区間を値で塗り直し、消えた範囲と値を回収します。 |
