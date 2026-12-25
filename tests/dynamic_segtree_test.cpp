@@ -229,6 +229,66 @@ void dense_build() {
     }
 }
 
+// Concatenate bit strings, retaining only the last 32 bits. This 8-byte
+// noncommutative value has no equality operator.
+struct Word { unsigned code, len; };
+Word cat_word(Word a, Word b) {
+    return {(b.len >= 32 ? 0U : (a.code << b.len)) ^ b.code, a.len + b.len};
+}
+Word empty_word() { return {0, 0}; }
+using Words = dynamic_segtree<Word, cat_word, empty_word>;
+
+void sparse_blocks() {
+    std::mt19937_64 rng(71936);
+    for (int n : {1,2,3,4,7,8,11,12,14,15,16,17,31,32,65,211,820}) {
+        vector<ll> p{LLONG_MIN, LLONG_MAX-1, -1, 0, 1};
+        while (int(p.size()) < n) p.push_back(ll(rng()));
+        p.resize(n);
+        std::sort(p.begin(), p.end());
+        vector<Word> v(n, empty_word());
+        Words t(LLONG_MIN, LLONG_MAX);
+        auto point = [&]() { return Word{unsigned(rng() & 1), 1}; };
+        for (int i = 0; i < n; ++i) t.set(p[i], v[i] = point());
+        for (int it = 0; it < 2500; ++it) {
+            int a = rng() % n;
+            if (it % 11 == 0) {
+                int b = std::min(n-1, a + int(rng() % 13));
+                t.reset(p[a], p[b]+1);
+                std::fill(v.begin()+a, v.begin()+b+1, empty_word());
+            } else if (it % 4 == 0) {
+                Word x = point();
+                t.multiply(p[a], x);
+                v[a] = cat_word(v[a], x);
+            } else {
+                t.set(p[a], v[a] = point());
+            }
+            Word got = t.get(p[a]);
+            assert(got.code == v[a].code && got.len == v[a].len);
+            int l = rng() % n, r = rng() % n;
+            if (l > r) std::swap(l, r);
+            Word want = empty_word();
+            for (int j = l; j <= r; ++j) want = cat_word(want, v[j]);
+            Word actual = t.prod(p[l], p[r]+1);
+            assert(want.code == actual.code && want.len == actual.len);
+            unsigned cap = rng() % 32;
+            auto f = [&](Word s) { return s.len <= cap; };
+            int i = l, j = r;
+            unsigned z = 0;
+            while (i < n && z + v[i].len <= cap) z += v[i++].len;
+            z = 0;
+            while (j >= 0 && z + v[j].len <= cap) z += v[j--].len;
+            assert(t.max_right(p[l], f) == (i < n ? p[i] : LLONG_MAX));
+            assert(t.min_left(p[r]+1, f) == (j >= 0 ? p[j]+1 : LLONG_MIN));
+            if (it % 500 == 0) {
+                auto copy = t;
+                t.reset(LLONG_MIN, LLONG_MAX);
+                for (int k = n-1; k >= 0; --k) t.set(p[k], v[k]);
+                assert(t.all_prod().code == copy.all_prod().code);
+            }
+        }
+    }
+}
+
 int main() {
     std::mt19937 rng(8618);
     sums(rng);
@@ -237,5 +297,6 @@ int main() {
     dense_build();
     deep_paths();
     sparse_text();
+    sparse_blocks();
     std::cout << "OK\n";
 }

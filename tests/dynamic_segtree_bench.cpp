@@ -11,6 +11,13 @@ using namespace std;
 using ll = long long;
 ll sum(ll x, ll y) { return x + y; }
 ll e() { return 0; }
+ll maximum(ll x, ll y) { return max(x, y); }
+ll combine_bits(ll x, ll y) { return x | y; }
+struct Affine { unsigned a, b; };
+Affine compose(Affine x, Affine y) {
+    return {y.a * x.a, y.a * x.b + y.b};
+}
+Affine identity() { return {1, 0}; }
 ll one(ll l, ll r) { return r - l; }
 using Seg = dynamic_segtree<ll, sum, e>;
 using Custom = dynamic_segtree<ll, sum, e, one>;
@@ -152,5 +159,50 @@ int main(int argc, char** argv) {
             return x;
         });
     }
+    // Interleaved queries and writes without preallocation, on independent
+    // coordinates. Keep both directions and several different monoids.
+    auto online = [&](auto tree, const string& name) {
+        run(name, [&] {
+            unsigned long long x = 0;
+            for (int i = 0; i < n; ++i) {
+                x += tree.prod(-N, w[i] + 1);
+                tree.multiply(a[i], v[i]);
+            }
+            return x + tree.all_prod();
+        });
+        run(name + "_suffix", [&] {
+            unsigned long long x = 0;
+            for (int i = 0; i < n; ++i) {
+                x += tree.prod(a[i], N);
+                tree.multiply(w[i], v[i]);
+            }
+            return x + tree.all_prod();
+        });
+    };
+    using MaxTree = dynamic_segtree<ll, maximum, e>;
+    online(Seg(-N, N), "online_sum");
+    online(MaxTree(-N, N), "online_max");
+    online(dynamic_segtree<ll, combine_bits, e>(-N, N), "online_or");
+    run("online_affine", [&] {
+        dynamic_segtree<Affine, compose, identity> d(-N, N);
+        unsigned long long x = 0;
+        for (int i = 0; i < n; ++i) {
+            x += d.prod(w[i], N).b;
+            d.multiply(a[i], {unsigned(v[i]) | 1U, unsigned(w[i])});
+        }
+        return x + d.all_prod().b;
+    });
+    run("two_trees", [&] {
+        MaxTree x(-N, N), y(-N, N);
+        unsigned long long total = 0;
+        for (int i = 0; i < n; ++i) {
+            ll p = x.prod(a[i], N);
+            y.multiply(a[i] + v[i], p + 1);
+            ll q = y.prod(-N, a[i] + 1);
+            x.multiply(a[i] - v[i], q + 1);
+            total += p + q;
+        }
+        return total;
+    });
     cerr << "checksum " << check << "\n";
 }
